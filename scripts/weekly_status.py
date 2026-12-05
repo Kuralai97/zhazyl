@@ -174,7 +174,8 @@ def main():
            f"жауапты — Мырзатаева Құралай._"), ""]
     (OUT / f"{name}.md").write_text("\n".join(md), encoding="utf-8")
 
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if len(s.strip()) > 3 and not s.strip().startswith("#")]
+    parts = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text)]
+    sentences = [s for s in parts if len(s) > 3 and not s.startswith("#")]
     chk = [f"# Тексеру журналы: {f['кезең']}, промпт {a.prompt}", "",
            "Әр сөйлемді GitHub-пен (Issues, Pull requests, Actions) салыстыр.", "", KATE_TURLERI, "",
            "| № | Модель жазғаны | Дұрыс па (иә / жоқ) | Шындығында | Қате түрі (1–9) |",
