@@ -1,0 +1,38 @@
+name: weekly-status
+
+on:
+  schedule:
+    - cron: '0 10 * * 5'   # әр жұма 10:00 UTC (Астанада 15:00)
+  workflow_dispatch:       # және қолмен, батырмамен
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Ollama және модель
+        run: |
+          sudo apt-get install -y -qq zstd > /dev/null
+          curl -fsSL https://ollama.com/install.sh | sh
+          (pgrep -x ollama > /dev/null) || (nohup ollama serve > ollama.log 2>&1 &)
+          sleep 5
+          ollama pull qwen2.5:3b
+      - name: Статус-есептің жобасы
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/weekly_status.py
+      - uses: actions/upload-artifact@v5
+        with:
+          name: status-report
+          path: reports/
