@@ -32,6 +32,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/weekly_status.py
+prompt v2
       - uses: actions/upload-artifact@v5
         with:
           name: status-report
