@@ -1,0 +1,113 @@
+{
+ "kuni": "05.12.2026",
+ "belester": [
+  {
+   "atauy": "1-инкремент: онлайн жазылу",
+   "zhosparlangan": "7-апта",
+   "kuii": "дайын",
+   "dereki": "11-ЗЖ, сайт"
+  },
+  {
+   "atauy": "2-инкремент: бас тарту, белгілеу, CI",
+   "zhosparlangan": "11-апта",
+   "kuii": "ішінара",
+   "dereki": "бас тарту мен CI бар; еске салғыш жоқ"
+  },
+  {
+   "atauy": "3-инкремент: бизнеске тапсыру",
+   "zhosparlangan": "14-апта",
+   "kuii": "кешігуде",
+   "dereki": "VPS төленбеген, UAT өткізілмеген"
+  }
+ ],
+ "agyn": {
+  "sprint": [
+   "1-спринт",
+   "2-спринт"
+  ],
+  "throughput": [
+   5,
+   3
+  ],
+  "cycle_time_min": [
+   5.2,
+   3.0
+  ],
+  "p85_min": [
+   7.6,
+   3.7
+  ],
+  "dereki": "9-ЗЖ, metrikalar/"
+ },
+ "dora": {
+  "oralastyru": 3,
+  "lead_time_sag": 0.03,
+  "satsiz_ulesi": 0,
+  "qalpyna_keltiru": "оқиға болған жоқ",
+  "dereki": "10-ЗЖ, Actions → DORA"
+ },
+ "sapa": {
+  "testter": 24,
+  "qamtu_payyz": 95,
+  "dereki": "CI, 11–13-ЗЖ"
+ },
+ "budget": {
+  "semestr_zhospar_tg": 0,
+  "semestr_fakt_tg": 0,
+  "zhyldyq_paidalanu_tg": 141580,
+  "baptar": {
+   "VPS": 45600,
+   "Домен": 9580,
+   "Қолдау": 86400
+  },
+  "dereki": "8-ЗЖ, docs/plan/budget.ods"
+ },
+ "taueketter": [
+  {
+   "id": "R1",
+   "atauy": "Менің уақытым жетпейді",
+   "emv": 6.0
+  },
+  {
+   "id": "R3",
+   "atauy": "Әкімші панелі күнтізбені жаппайды",
+   "emv": 2.7
+  },
+  {
+   "id": "R4",
+   "atauy": "Клиенттер Telegram-ботты қоспайды",
+   "emv": 2.5
+  },
+  {
+   "id": "R13",
+   "atauy": "MVP-ға жаңа функция сұралады",
+   "emv": 2.4
+  },
+  {
+   "id": "R12",
+   "atauy": "Ауру не отбасылық жағдай",
+   "emv": 2.1
+  }
+ ],
+ "taueketter_dereki": "7-ЗЖ, docs/security/raid.md (EMV, сағ)",
+ "tauelditer": [
+  {
+   "atauy": "VPS ақысы (ҚР)",
+   "kim": "Әлібек С.",
+   "merzimi": "10-апта",
+   "kuii": "орындалмады"
+  },
+  {
+   "atauy": "Клиенттер базасы, келісім",
+   "kim": "Әлібек С.",
+   "merzimi": "12-апта",
+   "kuii": "орындалмады"
+  },
+  {
+   "atauy": "Telegram бот",
+   "kim": "Telegram",
+   "merzimi": "7-апта",
+   "kuii": "басталмады"
+  }
+ ]
+}
