@@ -1,31 +1,34 @@
-<!doctype html>
-<html lang="kk">
+{% load til %}{% lang_code as lang %}<!doctype html>
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}«Ұста» барбершопы — онлайн жазылу{% endblock %}</title>
+<title>{% block title %}{% t "«Ұста» барбершопы — онлайн жазылу" %}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --ink:#16201d; --muted:#5d6b66; --paper:#f5f2ec; --card:#ffffff; --line:#e3ddd2;
-  --green:#1f3a34; --green-2:#2c5148; --brass:#b8863b; --brass-soft:#f3e7d3;
-  --ok:#2f7a4f; --err:#a3341f; --err-bg:#fbe9e4;
-  --display:"Montserrat",system-ui,sans-serif; --body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ink:#1b1713; --muted:#6b6256; --paper:#f3ede2; --card:#fffdf8; --line:#e3d9c7;
+  --green:#1d1915; --green-2:#8a2c1d; --brass:#b4893f; --brass-soft:#f1e4cb; --red:#8a2c1d; --red-2:#6d2115;
+  --ok:#2f6f48; --err:#a3341f; --err-bg:#fbe9e4;
+  --ornament:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='14'%3E%3Cpath d='M2 13Q2 3 10 3Q15 3 15 8Q15 11 12 11Q10 11 10 9M30 13Q30 3 22 3Q17 3 17 8Q17 11 20 11Q22 11 22 9M16 13V6' fill='none' stroke='%23b4893f' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --display:"Unbounded",system-ui,sans-serif; --body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
 a{color:inherit}
 .top{background:var(--green);color:#fff}
+.band{height:14px;background:var(--green) var(--ornament) repeat-x center;opacity:1}
+.band.light{background-color:transparent;opacity:.7}
 .top-in{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.logo{width:40px;height:40px;border-radius:50%;background:var(--brass);display:grid;place-items:center}
-.brand b{font-family:var(--display);font-size:1.25rem;letter-spacing:.02em}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--red);display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--brass)}
+.brand b{font-family:var(--display);font-size:1.2rem;font-weight:800;letter-spacing:.01em}
 .brand small{display:block;font-size:.75rem;opacity:.75;letter-spacing:.08em;text-transform:uppercase}
 .meta{font-size:.85rem;opacity:.85}
 main{max-width:960px;margin:0 auto;padding:24px 20px 48px}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h1{font-family:var(--display);font-weight:700;letter-spacing:-.01em;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:0 0 8px;text-wrap:balance}
 .lead{color:var(--muted);margin:0 0 24px;max-width:60ch}
 .steps{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none;font-size:.85rem;color:var(--muted)}
 .steps li{display:flex;align-items:center;gap:6px}
@@ -41,11 +44,11 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4vw,2.3rem)
 .chip:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .card{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;transition:border-color .15s,transform .15s}
-.card:hover{border-color:var(--brass);transform:translateY(-2px)}
+.card:hover{border-color:var(--red);transform:translateY(-2px)}
 .card strong{display:block;font-family:var(--display);font-size:1.05rem}
 .card .dur{color:var(--muted);font-size:.9rem}
-.price{font-family:var(--display);font-weight:700;color:var(--green-2);white-space:nowrap}
-.go{display:inline-block;margin-top:2px;font-size:.85rem;color:var(--brass);font-weight:600}
+.price{font-family:var(--display);font-weight:700;color:var(--ink);white-space:nowrap}
+.go{display:inline-block;margin-top:2px;font-size:.85rem;color:var(--red);font-weight:600}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
 .panel h2{font-family:var(--display);font-size:1.05rem;margin:0 0 12px}
 .svc{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -63,6 +66,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4vw,2.3rem)
 .slot input:checked + span{background:var(--green-2);color:#fff}
 .slot input:focus-visible + span{outline:3px solid var(--brass);outline-offset:2px}
 .empty{color:var(--muted);margin:0}
+.slots .empty{grid-column:1/-1}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .field label{font-weight:600;font-size:.95rem}
 .field input{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
@@ -71,8 +75,10 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4vw,2.3rem)
 .consent input{margin-top:4px;width:18px;height:18px;accent-color:var(--green)}
 .err{color:var(--err);font-size:.88rem}
 .alert{background:var(--err-bg);color:var(--err);border-radius:10px;padding:10px 14px;font-weight:600;margin-bottom:14px}
-.btn{font:inherit;font-weight:700;font-family:var(--display);background:var(--brass);color:#fff;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;width:100%;max-width:320px}
-.btn:hover{background:#a2752f}
+.btn{font:inherit;font-weight:700;font-family:var(--display);font-size:.95rem;background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;width:100%;max-width:320px}
+.btn:hover{background:var(--red-2)}
+.btn-link{display:inline-block;text-align:center;text-decoration:none;width:auto}
+.btn-line{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}.btn-line:hover{background:var(--ink);color:#fff}
 .ok{width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin-bottom:14px}
 .summary{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0}
 .summary dt{color:var(--muted)}.summary dd{margin:0;font-weight:600}
@@ -88,7 +94,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4vw,2.3rem)
 .btn-ghost{background:transparent;color:var(--err);border:1.5px solid var(--err)}.btn-ghost:hover{background:var(--err-bg)}
 /* owner schedule */
 .schedhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.eyebrow{margin:0 0 4px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);font-weight:600}
+.eyebrow{margin:0 0 6px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--red);font-weight:700}
 .daynav{display:flex;gap:8px;flex-wrap:wrap}.daynav a{text-decoration:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -102,7 +108,71 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4vw,2.3rem)
 .st-done .badge{background:#e3f1e8;color:var(--ok)}.st-no_show .badge{background:var(--err-bg);color:var(--err)}
 .st-cancelled{opacity:.55}.st-cancelled .who strong{text-decoration:line-through}
 @media (max-width:560px){.row{grid-template-columns:56px 1fr}.act{grid-column:1/-1;justify-content:flex-start}}
-footer{max-width:960px;margin:0 auto;padding:16px 20px 32px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+/* тіл ауыстырғыш */
+.topright{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topright .meta{margin:0}
+.lang{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden}
+.lang a{font-size:.78rem;font-weight:600;letter-spacing:.06em;padding:5px 11px;text-decoration:none;color:#fff;opacity:.8}
+.lang a[aria-current="true"]{background:var(--brass);opacity:1}
+.lang a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+/* ауыстыру, хабарлама */
+.note{background:#e3f1e8;color:var(--ok);border-radius:10px;padding:10px 14px;font-weight:600;margin-bottom:14px}
+.subpanel{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.subpanel h2{font-family:var(--display);font-size:1.05rem;margin:0 0 12px}
+.btn-sec{background:var(--green-2)}.btn-sec:hover{background:var(--green)}
+/* WhatsApp */
+.wa{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:.9rem;padding:8px 12px;border-radius:999px;background:#e7f6ec;color:#17713d;border:1px solid #bfe3cb;font-weight:600}
+.wa:hover{background:#d4efdd}.wa:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+/* статистика */
+.period{display:flex;gap:8px;flex-wrap:wrap}.period a{text-decoration:none}
+.target{display:inline-block;margin-top:4px;font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:999px}
+.target.good{background:#e3f1e8;color:var(--ok)}
+.target.bad{background:var(--err-bg);color:var(--err)}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+.tbl th{font-size:.82rem;color:var(--muted);font-weight:600}.tbl td.n,.tbl th.n{text-align:right;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:32px 1fr 34px;gap:10px;align-items:center;font-size:.9rem}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--green-2);min-width:2px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.small{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+footer{max-width:960px;margin:0 auto;padding:16px 20px 32px;color:var(--muted);font-size:.85rem}
+/* навигация */
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-size:.88rem;font-weight:600;padding:6px 10px;border-radius:8px;opacity:.85}
+.nav a:hover,.nav a[aria-current="page"]{opacity:1;background:rgba(255,255,255,.1)}
+.nav a:focus-visible{outline:2px solid var(--brass)}
+/* басты бет: hero */
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:stretch;margin-bottom:34px}
+.hero h1{font-size:clamp(1.8rem,4.6vw,2.8rem);margin-bottom:12px;text-wrap:wrap}
+.hero .lead{margin-bottom:20px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.nearest{background:var(--green);color:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;position:relative;overflow:hidden}
+.nearest::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:var(--ornament) repeat-x center;opacity:.9}
+.nearest small{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.nearest b{display:block;font-family:var(--display);font-size:2.4rem;line-height:1.05;font-variant-numeric:tabular-nums}
+.nearest span{color:#d8cfc0;font-size:.92rem}
+.nearest a{color:#fff;font-weight:600;margin-bottom:12px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.sec h2{font-family:var(--display);font-size:1.3rem;font-weight:700;margin:0}
+.sec a{color:var(--red);font-weight:600;text-decoration:none}
+.block{margin-bottom:34px}
+@media (max-width:720px){.hero{grid-template-columns:1fr}}
+/* шаш үлгілері */
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.style{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.style .pic{aspect-ratio:4/3;background:var(--paper);display:grid;place-items:center}
+.style .pic img{width:100%;height:100%;object-fit:cover}
+.style .pic .sketch{width:58%;height:auto}
+.style .txt{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.style h3{font-family:var(--display);font-size:1rem;font-weight:700;margin:0}
+.style p{margin:0;color:var(--muted);font-size:.9rem}
+.len{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0}
+.len span{font-size:.78rem;font-weight:600;background:var(--brass-soft);border-radius:999px;padding:3px 9px}
+.style .act{margin-top:auto;justify-content:flex-start;padding-top:6px}
+.style .act a{color:var(--red);font-weight:700;text-decoration:none;font-size:.92rem}
+.tag{font-size:.75rem;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
@@ -110,11 +180,22 @@ footer{max-width:960px;margin:0 auto;padding:16px 20px 32px;color:var(--muted);f
 <header class="top"><div class="top-in">
   <a class="brand" href="{% url 'booking:index' %}">
     <span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span>
-    <span><b>«Ұста»</b><small>барбершоп · Астана</small></span>
+    <span><b>«Ұста»</b><small>{% t "барбершоп · Астана" %}</small></span>
   </a>
-  <p class="meta">Дс–Сб 10:00–20:00 · Жексенбі — демалыс</p>
+  <div class="topright">
+    <nav class="nav" aria-label="{% t 'Бөлімдер' %}">
+      <a href="{% url 'booking:index' %}#qyzmetter">{% t 'Қызметтер' %}</a>
+      <a href="{% url 'booking:styles' %}">{% t 'Шаш үлгілері' %}</a>
+    </nav>
+    <nav class="lang" aria-label="{% t 'Тілді таңдау' %}">
+      <a href="{% url 'booking:til' 'kk' %}"{% if lang == 'kk' %} aria-current="true"{% endif %} lang="kk">ҚАЗ</a>
+      <a href="{% url 'booking:til' 'ru' %}"{% if lang == 'ru' %} aria-current="true"{% endif %} lang="ru">РУС</a>
+    </nav>
+  </div>
 </div></header>
+<div class="band" aria-hidden="true"></div>
 <main>{% block body %}{% endblock %}</main>
-<footer>«Ұста» барбершопы · Аты мен телефоныңыз тек жазылу үшін қолданылады.</footer>
+<div class="band light" aria-hidden="true"></div>
+<footer><p class="meta">{% t "Дс–Сб 10:00–20:00 · Жексенбі — демалыс" %}</p>{% t "«Ұста» барбершопы · Аты мен телефоныңыз тек жазылу үшін қолданылады." %}</footer>
 </body>
 </html>

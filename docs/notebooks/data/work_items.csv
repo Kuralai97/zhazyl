@@ -1,0 +1,118 @@
+date,message
+2026-04-07,Add missing key
+2026-04-07,feat: add notification prompt for creating and deleting appointments
+2026-04-13,fix: allow hyphenated language names in language switching
+2026-04-13,fix: improve CalDAV sync robustness with namespace URI and error handling
+2026-04-15,feat: add CAPTCHA warning alert to ALTCHA settings page
+2026-04-15,fix: add margin-bottom to install button for better spacing
+2026-04-15,fix: improve CRUD page styling for list cursor and form centering
+2026-04-15,fix: match CRUD list width to form width and center horizontally
+2026-04-15,fix: reduce break start/end column width in working plan exception modal
+2026-04-15,fix: reduce working plan exception break input width
+2026-04-15,fix: remove phone_number from required fields in Users_model
+2026-04-15,fix: working plan exception break input width and no-breaks placeholder
+2026-04-20,fix: handle null cache driver in Privacy controller's delete_personal_information
+2026-04-20,fix: update notify_users_on_update_question translations in 40 language files
+2026-04-24,fix: use theme-aware colors for readonly/disabled form fields
+2026-05-05,fix(appointments): increase customer notes textarea height from 2 to 3 rows
+2026-05-05,"fix(darkly): raise secondary color contrast for buttons, text and links"
+2026-05-05,fix(themes): replace invalid border-width 0% with 0 in Bootswatch overrides
+2026-05-05,fix: drop hardcoded bg-white on cards so themes apply
+2026-05-05,fix: drop hardcoded text-black-50 on section headings so themes apply
+2026-05-05,"fix: respect dark theme background in backend, booking and message layouts"
+2026-05-06,"fix: escape apostrophes in altcha warning translations (it, ca, fr, lb)"
+2026-05-06,fix: keep caret on disabled selects and rebuild backend css
+2026-05-06,fix: only trigger webhooks for actions explicitly enabled in the UI
+2026-05-06,fix: paginate Google Calendar sync events to avoid silent data loss
+2026-05-06,fix: preserve form-select caret SVG in default theme
+2026-05-06,fix: prevent flatpickr month dropdown from clipping descenders
+2026-05-06,fix: theme-aware hover background for filter-records entries
+2026-05-06,fix: use form-select class on dropdowns to show Bootstrap caret
+2026-05-06,"fix: use valid log level for security events to stop ""Undefined array key WARNING"" log noise"
+2026-05-08,feat: prefix CalDAV sync error messages with 'CalDAV Sync' label
+2026-05-08,feat: show non-working notice in working plan exception popover
+2026-05-08,feat: sort google calendars alphabetically in sync selection list
+2026-05-08,feat: surface sync errors to user with custom message for invalid credentials
+2026-05-08,fix: actually center appointment and customer details tables in emails
+2026-05-08,fix: avoid duplicating 'Unavailable' summary into unavailability notes on Google sync
+2026-05-08,fix: explicitly instantiate cache in Privacy controller to avoid null member access
+2026-05-08,fix: handle non-working plan exceptions in calendar default view
+2026-05-08,fix: handle non-working plan exceptions in calendar table view
+2026-05-08,fix: keep filter label inline with select in calendar table view
+2026-05-08,fix: load cache driver in Privacy controller constructor to fix delete personal information
+2026-05-08,fix: open external links in new tab for improved user experience
+2026-05-08,fix: prevent duplicate Google Calendar events when re-enabling sync
+2026-05-08,fix: propagate non-404 CalDAV errors so users see auth and connection failures
+2026-05-08,fix: remove underline from calendar month view day numbers and match heading color
+2026-05-08,fix: resolve CSRF validation failure on personal information deletion
+2026-05-08,fix: restore lazy driver loading in CI_Driver_Library to fix cache get() on null
+2026-05-08,fix: simplify separator spans in booking footer
+2026-05-11,fix: align header border color with company color on Bootswatch themes
+2026-05-11,fix: limit company color overrides to Bootstrap CSS variables
+2026-05-11,fix: validate all installation page fields client-side
+2026-05-18,fix: prevent PII disclosure in appointment reschedule flow
+2026-05-20,fix: Working plan exception persistence on second save
+2026-05-20,fix: reuse existing customer when saving calendar appointments
+2026-05-21,fix: add left padding to password recovery inputs
+2026-05-21,fix: center backend toast on mobile
+2026-05-21,fix: restore login input left padding
+2026-05-26,fix: add opt-in private caldav host support
+2026-05-26,fix: always allow http://baikal for caldav
+2026-05-26,fix: enforce provider ownership in google oauth callback
+2026-05-26,fix: enforce provider ownership on appointment save
+2026-05-26,fix: harden caldav url validation against ssrf
+2026-05-26,fix: keep caldav ssrf toggle inside library
+2026-05-26,fix: prevent break time picker clipping in modal
+2026-05-26,fix: sanitize disabled booking message HTML
+2026-05-27,fix: center align reason section in appointment deleted email
+2026-05-28,fix: allow all public booking flow endpoints to be embedded in an iframe
+2026-05-28,fix: allow booking submission from the booking page when embedded in an iframe
+2026-05-28,fix: allow language change from booking page when embedded in an iframe
+2026-05-29,fix: persist mobile_number when saving providers and secretaries
+2026-06-05,fix: Prevent unauthenticated IDOR in Booking::register()
+2026-06-05,fix: correct Bulgarian translation for 'July'
+2026-06-15,fix: Add config.php creation step to CI workflow
+2026-06-15,fix: Properly configure PHPUnit test infrastructure for CI
+2026-06-16,fix: redirect to update page when pending database migrations are detected
+2026-06-16,fix: show migration required error page instead of auto-redirecting
+2026-06-18,add api route for working plan exceptions
+2026-06-23,fix: format appointment notes in email notifications
+2026-06-23,fix: swap permission checks for customer and appointment management (GHSA-h5pc-xw83-f5q4)
+2026-06-23,fix: update month change logic in booking HTTP client (#1862)
+2026-07-03,Fix instructions on dev start
+2026-07-06,feat: add uzbek language support
+2026-07-12,add query param 'date' too
+2026-08-04,Fix for issue GHSA-9w9f-v256-7fpf
+2026-08-07,Add additional checks that will make sure the secretaries can actually access the provider before setting any working plans
+2026-08-10,Fix the customer access setting name in the customers controller
+2026-08-14,Add CLAUDE.md with commit message guidance for AI agents
+2026-08-14,Keep the cancel appointment bar buttons on a single row
+2026-08-14,On rescheduling appointments the appointment date is not preselected anymore (#1940)
+2026-08-14,"The ""reschedule / cancel appointment"" title in the email is english only (#1939)"
+2026-08-17,Add the new validation translation keys and fix two english messages
+2026-08-17,Keep the working plan breaks of lower case week day languages
+2026-08-19,Allow framing by removing the header rather than sending ALLOWALL
+2026-08-19,Keep the credential settings out of the settings API
+2026-08-25,fix: authorize both sides of the provider boundary on event writes
+2026-08-26,Read the trusted proxy addresses from the environment (#1946)
+2026-08-26,fix: store the generated Google Meet link on the appointment (#1947)
+2026-08-26,fix: use the correct Slovak terms and conditions consent label
+2026-08-31,fix: Allow PHPUnit 11 so the PHP 8.2 CI job can resolve dependencies
+2026-08-31,fix: Do not expose account credentials on the user management endpoints
+2026-08-31,fix: Do not expose provider sync credentials on the calendar endpoints
+2026-08-31,fix: Do not warn when validating a service without an attendants number
+2026-08-31,fix: Honour the free/transparent flag when syncing calendar events
+2026-08-31,fix: Send the appointment hash when rescheduling a booking
+2026-09-01,feat: Manage the allowed CalDAV connection URLs from the backend
+2026-09-01,fix: Restore the CalDAV SSRF guard and require a session for provider sync
+2026-09-02,Fix: HTMLPurifier cache write error
+2026-09-02,Fix: editing a working plan exception created a duplicate instead of updating it
+2026-09-02,Fix: malformed time string when rendering non-working hours around a working plan exception
+2026-09-03,fix: Allow the webhook secret header to be set through the REST API
+2026-09-03,fix: Require a permission to list the Google Calendars and escape the LDAP search keyword
+2026-09-07,Add build script
+2026-09-07,fix: Repair the Google Calendar and CalDAV synchronization defects
+2026-09-14,fix: Persist the removal of all providers from a service (#1965)
+2026-09-14,fix: Remember a confirmed CalDAV host only after the connection test succeeds
+2026-09-14,fix: Require the current password before changing it in the account settings
+2026-09-25,fix: Keep CalDAV requests on the checked server

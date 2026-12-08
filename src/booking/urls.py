@@ -9,4 +9,9 @@ urlpatterns = [
     path('dayin/', views.done, name='done'),
     path('zhazylu/basqaru/<str:token>/', views.manage, name='manage'),
     path('iesi/keste/', views.schedule, name='schedule'),
+    path('iesi/statistika/', views.stats, name='stats'),
+    path('til/<str:code>/', views.til, name='til'),
+    path('ulgiler/', views.styles, name='styles'),
+    path('media/<path:path>', views.media, name='media'),
+    path('iesi/backup/', views.backup_download, name='backup'),
 ]

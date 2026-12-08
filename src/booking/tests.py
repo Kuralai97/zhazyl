@@ -1,7 +1,7 @@
 from datetime import time
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 
 from .models import Booking, Service, WorkingHours
 
@@ -198,3 +198,287 @@ class CancelAndScheduleTests(TestCase):
         self.client.post(f'/iesi/keste/?kun={day}', {'id': self.b.pk, 'status': 'done'})
         self.b.refresh_from_db()
         self.assertEqual(self.b.status, 'done')
+
+
+class LanguageTests(TestCase):
+    """ФЕТ-11: орыс тіліндегі нұсқа."""
+
+    def setUp(self):
+        Service.objects.create(name='Шаш алу', duration_min=30, price=5000)
+
+    def test_default_is_kazakh(self):
+        r = self.client.get('/')
+        self.assertContains(r, 'Қоңырау шалмай-ақ жазылыңыз')
+        self.assertContains(r, 'lang="kk"')
+
+    def test_switch_to_russian_and_back(self):
+        r = self.client.get('/til/ru/', HTTP_REFERER='http://testserver/')
+        self.assertRedirects(r, 'http://testserver/', fetch_redirect_response=False)
+        r = self.client.get('/')
+        self.assertContains(r, 'Записывайтесь без звонка')
+        self.assertContains(r, 'Стрижка')
+        self.client.get('/til/kk/')
+        self.assertContains(self.client.get('/'), 'Шаш алу')
+
+    def test_unknown_language_and_foreign_referer_ignored(self):
+        r = self.client.get('/til/en/', HTTP_REFERER='https://evil.example/')
+        self.assertRedirects(r, '/', fetch_redirect_response=False)
+        self.assertContains(self.client.get('/'), 'Қоңырау шалмай-ақ жазылыңыз')
+
+    def test_numbered_service_name_translated(self):
+        from .i18n import tr
+        self.assertEqual(tr('Шаш алу №3', 'ru'), 'Стрижка №3')
+        self.assertEqual(tr('Белгісіз мәтін', 'ru'), 'Белгісіз мәтін')
+
+    def test_form_errors_in_russian(self):
+        from .forms import BookingForm
+        f = BookingForm({'client_name': 'А', 'client_phone': '123', 'consent': 'on',
+                         'start': '2026-12-10T10:00:00+05:00'}, lang='ru')
+        self.assertFalse(f.is_valid())
+        self.assertIn('формате', f.errors['client_phone'][0])
+
+
+class MoveRemindStatsTests(TestCase):
+    """Жазылуды ауыстыру, WhatsApp арқылы еске салу (ZHL-11) және иесінің статистикасы."""
+
+    def setUp(self):
+        from datetime import datetime, timedelta
+
+        from django.contrib.auth.models import User
+        from django.utils import timezone
+        for wd in range(7):
+            WorkingHours.objects.create(weekday=wd, start=time(10), end=time(20))
+        self.svc = Service.objects.create(name='Шаш алу', duration_min=30, price=5000)
+        self.day = timezone.localdate() + timedelta(days=2)
+        tz = timezone.get_current_timezone()
+        self.at = lambda h, m=0: timezone.make_aware(datetime.combine(self.day, time(h, m)), tz)
+        self.b = Booking.objects.create(client_name='Тест', client_phone='+77011234567', service=self.svc,
+                                        start=self.at(12), consent=True)
+        self.owner = User.objects.create_superuser('iesi', 'i@example.com', 'test-pass-123')
+
+    def link(self):
+        from django.core import signing
+
+        from .views import SALT
+        return f'/zhazylu/basqaru/{signing.dumps(self.b.pk, salt=SALT)}/'
+
+    def test_client_moves_booking(self):
+        r = self.client.post(f'{self.link()}?kun={self.day.isoformat()}',
+                             {'action': 'move', 'start': self.at(15).isoformat()})
+        self.assertRedirects(r, f'{self.link()}?auystyryldy=1&kun={self.day.isoformat()}',
+                             fetch_redirect_response=False)
+        self.b.refresh_from_db()
+        self.assertEqual(self.b.start, self.at(15))
+        self.assertEqual(self.b.status, 'new')
+        self.assertContains(self.client.get(f'{self.link()}?auystyryldy=1'), 'Уақыт ауыстырылды')
+
+    def test_move_to_own_neighbour_slot_allowed(self):
+        self.client.post(self.link(), {'action': 'move', 'start': self.at(12, 30).isoformat()})
+        self.b.refresh_from_db()
+        self.assertEqual(self.b.start, self.at(12, 30))
+
+    def test_move_to_taken_slot_rejected(self):
+        Booking.objects.create(client_name='Басқа', client_phone='+77017654321', service=self.svc,
+                               start=self.at(16), consent=True)
+        r = self.client.post(self.link(), {'action': 'move', 'start': self.at(16).isoformat()})
+        self.assertContains(r, 'бос емес')
+        self.b.refresh_from_db()
+        self.assertEqual(self.b.start, self.at(12))
+
+    def test_move_without_time_shows_error(self):
+        r = self.client.post(self.link(), {'action': 'move'})
+        self.assertContains(r, 'Жаңа уақытты таңдаңыз')
+
+    def test_manage_page_shows_free_slots_for_day(self):
+        r = self.client.get(f'{self.link()}?kun={self.day.isoformat()}')
+        self.assertContains(r, 'Уақытты ауыстыру')
+        self.assertContains(r, self.at(15).isoformat())
+
+    def test_schedule_has_whatsapp_reminder(self):
+        self.client.force_login(self.owner)
+        r = self.client.get(f'/iesi/keste/?kun={self.day.isoformat()}')
+        self.assertContains(r, 'https://wa.me/77011234567?text=')
+        self.assertContains(r, 'Еске салу')
+
+    def test_no_reminder_for_finished_booking(self):
+        self.b.status = 'done'
+        self.b.save()
+        self.client.force_login(self.owner)
+        r = self.client.get(f'/iesi/keste/?kun={self.day.isoformat()}')
+        self.assertNotContains(r, 'wa.me')
+
+    def test_stats_requires_login(self):
+        self.assertEqual(self.client.get('/iesi/statistika/').status_code, 302)
+
+    def test_stats_counts_and_no_show_rate(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+        past = timezone.now() - timedelta(days=1)
+        for i, st in enumerate(['done'] * 9 + ['no_show']):
+            Booking.objects.create(client_name=f'К{i}', client_phone='+77010000000', service=self.svc,
+                                   start=past - timedelta(hours=i), consent=True, status=st, source='online')
+        self.client.force_login(self.owner)
+        r = self.client.get('/iesi/statistika/?kezen=30')
+        self.assertEqual(r.context['done'], 9)
+        self.assertEqual(r.context['no_show'], 1)
+        self.assertEqual(r.context['rate'], 10.0)
+        self.assertEqual(r.context['revenue'], 45000)
+        self.assertContains(r, 'Мақсаттан жоғары')
+
+    def test_stats_empty_period(self):
+        self.client.force_login(self.owner)
+        r = self.client.get('/iesi/statistika/')
+        self.assertEqual(r.context['period'], 7)
+        self.assertIsNone(r.context['rate'])
+        self.assertContains(r, 'мәлімет жоқ')
+
+
+def timezone_localdate(b):
+    from django.utils import timezone
+    return timezone.localtime(b.start).date().isoformat()
+
+
+class Version6Tests(TestCase):
+    """Жазылу шегі (ZHL-34), көшірме (ФЕТ-09), әрекеттер журналы (ФЕТ-08), Telegram, шаш үлгілері."""
+
+    def setUp(self):
+        from datetime import datetime, timedelta
+
+        from django.contrib.auth.models import User
+        from django.utils import timezone
+        for wd in range(7):
+            WorkingHours.objects.create(weekday=wd, start=time(10), end=time(20))
+        self.svc = Service.objects.create(name='Шаш алу', duration_min=30, price=5000)
+        tz = timezone.get_current_timezone()
+        self.at = lambda d, h: timezone.make_aware(
+            datetime.combine(timezone.localdate() + timedelta(days=d), time(h)), tz)
+        self.owner = User.objects.create_superuser('iesi', 'i@example.com', 'test-pass-123')
+
+    def book(self, d, h, phone='+77011234567'):
+        return self.client.post(f'/zhazylu/{self.svc.pk}/', {
+            'start': self.at(d, h).isoformat(), 'client_name': 'Тест', 'client_phone': phone, 'consent': 'on'})
+
+    def test_third_booking_same_day_rejected(self):
+        self.assertEqual(self.book(2, 12).status_code, 302)
+        self.assertEqual(self.book(2, 13).status_code, 302)  # екеуі рұқсат: мысалы, әке мен бала
+        r = self.book(2, 15)
+        self.assertContains(r, '2 жазылудан артық болмайды')
+        self.assertEqual(Booking.objects.count(), 2)
+
+    def test_limit_is_per_phone_and_per_day(self):
+        self.book(2, 12)
+        self.book(2, 13)
+        self.assertEqual(self.book(3, 12).status_code, 302)
+        self.assertEqual(self.book(2, 15, phone='+77019998877').status_code, 302)
+
+    def test_cancelled_booking_does_not_count(self):
+        self.book(2, 12)
+        self.book(2, 13)
+        Booking.objects.update(status='cancelled')
+        self.assertEqual(self.book(2, 15).status_code, 302)
+
+    def test_status_log_written_by_client_and_owner(self):
+        from django.core import signing
+
+        from .models import StatusLog
+        from .views import SALT
+        self.book(2, 12)
+        b = Booking.objects.get()
+        self.client.force_login(self.owner)
+        day = timezone_localdate(b)
+        self.client.post(f'/iesi/keste/?kun={day}', {'id': b.pk, 'status': 'no_show'})
+        self.client.logout()
+        log = list(StatusLog.objects.order_by('pk').values_list('who', 'action', 'old', 'new'))
+        self.assertEqual(log[0], ('клиент (онлайн)', 'жасалды', '', 'new'))
+        self.assertEqual(log[1], ('iesi', 'статус', 'new', 'no_show'))
+        b2 = Booking.objects.create(client_name='Т', client_phone='+77010000000', service=self.svc,
+                                    start=self.at(3, 12), consent=True)
+        self.client.post(f"/zhazylu/basqaru/{signing.dumps(b2.pk, salt=SALT)}/", {'action': 'cancel'})
+        self.assertTrue(StatusLog.objects.filter(booking=b2, action='бас тартты', new='cancelled').exists())
+
+    def test_status_log_is_read_only_in_admin(self):
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get('/admin/booking/statuslog/').status_code, 200)
+        self.assertEqual(self.client.get('/admin/booking/statuslog/add/').status_code, 403)
+
+    def test_backup_download_only_for_owner(self):
+        from unittest import mock
+        self.assertEqual(self.client.get('/iesi/backup/').status_code, 302)
+        self.client.force_login(self.owner)
+        with mock.patch('booking.views.make_backup') as mb:
+            import tempfile
+            from pathlib import Path
+            f = Path(tempfile.mkdtemp()) / 'zhazyl-test.sqlite3'
+            f.write_bytes(b'x')
+            mb.return_value = f
+            r = self.client.get('/iesi/backup/')
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('attachment', r['Content-Disposition'])
+
+    def test_telegram_sent_only_when_configured(self):
+        import os
+        from unittest import mock
+        with mock.patch('booking.notify.send') as send:
+            with self.captureOnCommitCallbacks(execute=True):
+                self.book(2, 12)
+            send.assert_not_called()
+            with mock.patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN': 't', 'TELEGRAM_CHAT_ID': '1'}):
+                with self.captureOnCommitCallbacks(execute=True):
+                    self.book(3, 12)
+            send.assert_called_once()
+            self.assertIn('Жаңа жазылу', send.call_args[0][0])
+
+    def test_telegram_failure_does_not_break_booking(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN': 't', 'TELEGRAM_CHAT_ID': '1'}), \
+                mock.patch('urllib.request.urlopen', side_effect=OSError('желі жоқ')):
+            with self.captureOnCommitCallbacks(execute=True):
+                r = self.book(2, 12)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Booking.objects.count(), 1)
+
+    def test_styles_page_links_to_service(self):
+        r = self.client.get('/ulgiler/')
+        self.assertContains(r, 'Фейд')
+        self.assertContains(r, f'/zhazylu/{self.svc.pk}/')
+        self.assertContains(r, 'Қызмет әзірге қосылмаған')  # «Сақал түзету» қызметі жоқ
+
+    def test_index_shows_nearest_slot_and_russian_styles(self):
+        r = self.client.get('/')
+        self.assertContains(r, 'Ең жақын бос уақыт')
+        self.client.get('/til/ru/')
+        self.assertContains(self.client.get('/ulgiler/'), 'Записаться на эту стрижку')
+
+    def test_media_only_serves_style_photos(self):
+        self.assertEqual(self.client.get('/media/../db.sqlite3').status_code, 404)
+        self.assertEqual(self.client.get('/media/ulgi/zhoq.jpg').status_code, 404)
+
+
+    def test_payment_at_place_shown(self):
+        self.assertContains(self.client.get('/'), 'қызметтен кейін, шаштаразда')
+        self.book(2, 12)
+        self.assertContains(self.client.get('/dayin/'), 'шаштаразда төленеді')
+
+class BackupTests(TransactionTestCase):
+    """ФЕТ-09: көшірме нақты дерекқор қосылымынан жасалады (транзакциясыз тест)."""
+
+    def test_backup_command_creates_valid_copy(self):
+        import tempfile
+        from datetime import timedelta
+        from io import StringIO
+        from pathlib import Path
+
+        from django.core.management import call_command
+        from django.utils import timezone
+        svc = Service.objects.create(name='Шаш алу', duration_min=30, price=5000)
+        Booking.objects.create(client_name='Т', client_phone='+77011234567', service=svc,
+                               start=timezone.now() + timedelta(days=2), consent=True)
+        with tempfile.TemporaryDirectory() as d:
+            out = StringIO()
+            for _ in range(3):
+                call_command('backup_jasau', dir=d, keep=2, stdout=out)
+            self.assertIn('тексеруден өтті', out.getvalue())
+            self.assertLessEqual(len(list(Path(d).glob('zhazyl-*.sqlite3'))), 2)
+

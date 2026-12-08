@@ -1,4 +1,7 @@
-from django.core.validators import MinValueValidator
+from pathlib import Path
+
+from django.core.files.storage import FileSystemStorage
+from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.db import models
 
 
@@ -88,3 +91,69 @@ class Booking(models.Model):
 
     def __str__(self):
         return f'{self.start:%d.%m %H:%M} — {self.client_name}, {self.service.name}'
+
+
+# --- 6-нұсқа: шаш үлгілері ---
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+photo_storage = FileSystemStorage(location=BASE_DIR / 'media', base_url='/media/')
+
+
+class Style(models.Model):
+    """Шаш және сақал үлгілері: клиент таңдап, керек қызметке бірден жазылады.
+
+    Суретті иесі өз жұмысынан әкімші панелі арқылы жүктейді. Сурет жоқ болса,
+    сайт ұзындық параметрлерінен сызба салады.
+    """
+    LEVELS = [(i, str(i)) for i in range(6)]
+    name = models.CharField('Атауы', max_length=60)
+    name_ru = models.CharField('Атауы (орысша)', max_length=60, blank=True)
+    description = models.CharField('Сипаттамасы', max_length=200)
+    description_ru = models.CharField('Сипаттамасы (орысша)', max_length=200, blank=True)
+    top = models.CharField('Үсті', max_length=30, blank=True, help_text='мысалы: 3–5 см')
+    sides = models.CharField('Екі жағы', max_length=30, blank=True, help_text='мысалы: 0–6 мм')
+    top_level = models.PositiveSmallIntegerField('Үсті, сызба үшін (0–5)', choices=LEVELS, default=3)
+    side_level = models.PositiveSmallIntegerField('Екі жағы, сызба үшін (0–5)', choices=LEVELS, default=2)
+    beard_level = models.PositiveSmallIntegerField('Сақал, сызба үшін (0–5)', choices=LEVELS, default=0)
+    service_name = models.CharField('Қай қызметке жазылады', max_length=100,
+                                    help_text='Қызмет атауының басы, мысалы: Шаш алу')
+    photo = models.FileField('Сурет (өз жұмысыңыз)', upload_to='ulgi/', storage=photo_storage, blank=True,
+                             validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])])
+    order = models.PositiveSmallIntegerField('Реті', default=0)
+    is_active = models.BooleanField('Көрсету', default=True)
+
+    class Meta:
+        verbose_name = 'Шаш үлгісі'
+        verbose_name_plural = 'Шаш үлгілері'
+        ordering = ['order', 'name']
+
+    def service(self):
+        return Service.objects.filter(is_active=True, name__startswith=self.service_name).order_by('pk').first()
+
+    def __str__(self):
+        return self.name
+
+
+class StatusLog(models.Model):
+    """ФЕТ-08, ZHL-33: жазылудың әр өзгерісі журналға жазылады: кім, не, қашан, бұрынғы және жаңа мән.
+
+    Журнал тек толықтырылады: әкімші панелінде өзгерту мен өшіру жабық.
+    """
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name='log', verbose_name='Жазылу')
+    at = models.DateTimeField('Қашан', auto_now_add=True)
+    who = models.CharField('Кім', max_length=60)
+    action = models.CharField('Не', max_length=30)
+    old = models.CharField('Бұрынғы мәні', max_length=40, blank=True)
+    new = models.CharField('Жаңа мәні', max_length=40, blank=True)
+
+    class Meta:
+        verbose_name = 'Журнал жазбасы'
+        verbose_name_plural = 'Әрекеттер журналы'
+        ordering = ['-at', '-pk']
+
+    @classmethod
+    def write(cls, booking, who, action, old='', new=''):
+        return cls.objects.create(booking=booking, who=who, action=action, old=str(old), new=str(new))
+
+    def __str__(self):
+        return f'{self.at:%d.%m %H:%M} {self.who}: {self.action}'

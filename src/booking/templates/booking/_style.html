@@ -1,0 +1,9 @@
+{% load til ulgi %}<article class="style">
+  <div class="pic">{% if x.photo %}<img src="{{ x.photo.url }}" alt="{% style_text x 'name' %}" loading="lazy">{% else %}{% sketch x %}{% endif %}</div>
+  <div class="txt">
+    <h3>{% style_text x 'name' %}</h3>
+    {% if not short %}<p>{% style_text x 'description' %}</p>{% endif %}
+    {% if x.top or x.sides %}<div class="len">{% if x.top %}<span>{% t 'Үсті' %}: {{ x.top }}</span>{% endif %}{% if x.sides %}<span>{% t 'Екі жағы' %}: {{ x.sides }}</span>{% endif %}</div>{% endif %}
+    {% if not short %}<div class="act">{% if x.svc %}<a href="{% url 'booking:book' x.svc.pk %}">{% t 'Осы үлгіге жазылу →' %}</a>{% else %}<span class="tag">{% t 'Қызмет әзірге қосылмаған' %}</span>{% endif %}</div>{% endif %}
+  </div>
+</article>
