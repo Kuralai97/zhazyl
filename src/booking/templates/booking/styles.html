@@ -1,0 +1,13 @@
+{% extends 'booking/base.html' %}{% load til %}
+{% block title %}{% t 'Шаш үлгілері — «Ұста» барбершопы' %}{% endblock %}
+{% block body %}
+<a class="back" href="{% url 'booking:index' %}">{% t '← Басты бетке' %}</a>
+<p class="eyebrow">{% t 'Не таңдарыңызды білмесеңіз' %}</p>
+<h1>{% t 'Шаш үлгілері' %}</h1>
+<p class="lead">{% t 'Үлгіні таңдаңыз да, бірден сол қызметке жазылыңыз. Шебер келгенде ұзындықты сізбен бірге нақтылайды.' %}</p>
+<div class="styles">
+{% for x in styles %}{% include 'booking/_style.html' with x=x %}
+{% empty %}<div class="panel"><p class="empty">{% t 'Үлгілер әзірге қосылмаған.' %}</p></div>{% endfor %}
+</div>
+<p class="small">{% t 'Суреттер сызба түрінде. Шебер өз жұмыстарының суретін қосқанда, олар осы жерде көрінеді.' %}</p>
+{% endblock %}

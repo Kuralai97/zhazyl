@@ -1,44 +1,72 @@
-{% extends 'booking/base.html' %}
+{% extends 'booking/base.html' %}{% load til %}
 {% block body %}
-<ol class="steps"><li class="on"><i>1</i>Қызмет</li><li><i>2</i>Күн мен уақыт</li><li><i>3</i>Деректер</li></ol>
-<h1>Қоңырау шалмай-ақ жазылыңыз</h1>
-<p class="lead">Қызметті таңдаңыз, шебердің бос уақытын көріп, бір минутта жазылыңыз.</p>
+<section class="hero">
+  <div>
+    <p class="eyebrow">{% t 'Астана · ерлер барбершопы' %}</p>
+    <h1>{% t 'Қоңырау шалмай-ақ жазылыңыз' %}</h1>
+    <p class="lead">{% t 'Қызметті таңдаңыз, шебердің бос уақытын көріп, бір минутта жазылыңыз.' %}</p>
+    <div class="hero-actions">
+      <a class="btn btn-link" href="#qyzmetter">{% t 'Жазылу' %}</a>
+      <a class="btn btn-link btn-line" href="{% url 'booking:styles' %}">{% t 'Шаш үлгілері' %}</a>
+    </div>
+  </div>
+  <aside class="nearest" aria-label="{% t 'Ең жақын бос уақыт' %}">
+    <small>{% t 'Ең жақын бос уақыт' %}</small>
+    {% if nearest %}
+    <div><b>{{ nearest|time:"H:i" }}</b><span>{% if nearest.date == today %}{% t 'бүгін' %}{% else %}{{ nearest|date:"d.m" }}{% endif %} · {% t 'қысқа қызметтер үшін' %}</span></div>
+    {% else %}
+    <div><span>{% t 'Алдағы 7 күнде бос уақыт жоқ. Кейінірек қайта қараңыз.' %}</span></div>
+    {% endif %}
+    <span>{% t 'Шебер: Әлібек Сапаров' %}</span>
+  </aside>
+</section>
+<section class="block" id="qyzmetter">
+<div class="sec"><h2>{% t 'Қызметтер' %}</h2></div>
+<ol class="steps"><li class="on"><i>1</i>{% t 'Қызмет' %}</li><li><i>2</i>{% t 'Күн мен уақыт' %}</li><li><i>3</i>{% t 'Деректер' %}</li></ol>
 {% if services %}
 <div class="tools">
-  <select id="q" aria-label="Қызметті таңдау">
-    <option value="">Барлық қызметтер</option>
-    {% for s in services %}<option value="{{ s.pk }}">{{ s.name }} — {{ s.price }} ₸</option>{% endfor %}
+  <select id="q" aria-label="{% t 'Қызметті таңдау' %}">
+    <option value="">{% t 'Барлық қызметтер' %}</option>
+    {% for s in services %}<option value="{{ s.pk }}">{% t s.name %} — {{ s.price }} ₸</option>{% endfor %}
   </select>
-  <button class="chip" type="button" data-dur="" aria-pressed="true">Барлығы</button>
-  <button class="chip" type="button" data-dur="30" aria-pressed="false">30 мин</button>
-  <button class="chip" type="button" data-dur="60" aria-pressed="false">60 мин</button>
+  <button class="chip" type="button" data-dur="" aria-pressed="true">{% t 'Барлығы' %}</button>
+  <button class="chip" type="button" data-dur="30" aria-pressed="false">30 {% t 'мин' %}</button>
+  <button class="chip" type="button" data-dur="60" aria-pressed="false">60 {% t 'мин' %}</button>
 </div>
 {% endif %}
 <div class="grid" id="services">
 {% for s in services %}
 <a class="card" href="{% url 'booking:book' s.pk %}" data-id="{{ s.pk }}" data-dur="{{ s.duration_min }}">
-  <span><strong>{{ s.name }}</strong><span class="dur">{{ s.duration_min }} мин</span><br><span class="go">Уақыт таңдау →</span></span>
+  <span><strong>{% t s.name %}</strong><span class="dur">{{ s.duration_min }} {% t 'мин' %}</span><br><span class="go">{% t 'Уақыт таңдау →' %}</span></span>
   <span class="price">{{ s.price }} ₸</span>
 </a>
 {% empty %}
-<div class="panel"><p class="empty">Қызметтер әзірге қосылмаған.</p></div>
+<div class="panel"><p class="empty">{% t 'Қызметтер әзірге қосылмаған.' %}</p></div>
 {% endfor %}
 </div>
 
-<p class="empty" id="none" hidden>Бұл сүзгіге сай қызмет жоқ. Басқа ұзақтықты не «Барлық қызметтер» таңдаңыз.</p>
+<p class="empty" id="none" hidden>{% t 'Бұл сүзгіге сай қызмет жоқ. Басқа ұзақтықты не «Барлық қызметтер» таңдаңыз.' %}</p>
+</section>
+{% if styles %}
+<section class="block">
+  <div class="sec"><h2>{% t 'Шаш үлгілері' %}</h2><a href="{% url 'booking:styles' %}">{% t 'Барлығын көру →' %}</a></div>
+  <div class="styles">{% for x in styles %}{% include 'booking/_style.html' with x=x short=True %}{% endfor %}</div>
+</section>
+{% endif %}
 <section class="about">
   <div class="panel">
-    <h2>Барбершоп туралы</h2>
-    <p>«Ұста» — Астанадағы шағын барбершоп. Клиенттерді шебер Әлібек Сапаров өзі қабылдайды: ерлер шашы, сақал түзету және балалар шашы.</p>
-    <p>Бір уақытта бір ғана клиент қабылданады, сондықтан жазылу міндетті. Бос уақыт кестеден автоматты түрде есептеледі.</p>
+    <h2>{% t 'Барбершоп туралы' %}</h2>
+    <p>{% t '«Ұста» — Астанадағы шағын барбершоп. Клиенттерді шебер Әлібек Сапаров өзі қабылдайды: ерлер шашы, сақал түзету және балалар шашы.' %}</p>
+    <p>{% t 'Бір уақытта бір ғана клиент қабылданады, сондықтан жазылу міндетті. Бос уақыт кестеден автоматты түрде есептеледі.' %}</p>
   </div>
   <div class="panel">
-    <h2>Жұмыс уақыты</h2>
-    <dl class="summary hours"><dt>Дүйсенбі–сенбі</dt><dd>10:00–20:00</dd><dt>Түскі үзіліс</dt><dd>14:00–15:00</dd><dt>Жексенбі</dt><dd>демалыс</dd></dl>
+    <h2>{% t 'Жұмыс уақыты' %}</h2>
+    <dl class="summary hours"><dt>{% t 'Дүйсенбі–сенбі' %}</dt><dd>10:00–20:00</dd><dt>{% t 'Түскі үзіліс' %}</dt><dd>14:00–15:00</dd><dt>{% t 'Жексенбі' %}</dt><dd>{% t 'демалыс' %}</dd><dt>{% t 'Төлем' %}</dt><dd>{% t 'қызметтен кейін, шаштаразда' %}</dd></dl>
+    <p class="small">{% t 'Сайтта ақы алынбайды: сайт тек уақытты брондайды.' %}</p>
   </div>
   <div class="panel">
-    <h2>Қалай жазылуға болады</h2>
-    <ol class="how"><li>Қызметті таңдаңыз.</li><li>Күн мен бос уақытты таңдаңыз.</li><li>Атыңыз бен телефоныңызды жазыңыз. Жеке сілтеме арқылы кейін жазылудан бас тарта аласыз.</li></ol>
+    <h2>{% t 'Қалай жазылуға болады' %}</h2>
+    <ol class="how"><li>{% t 'Қызметті таңдаңыз.' %}</li><li>{% t 'Күн мен бос уақытты таңдаңыз.' %}</li><li>{% t 'Атыңыз бен телефоныңызды жазыңыз. Жеке сілтеме арқылы кейін жазылуды ауыстыра не одан бас тарта аласыз.' %}</li></ol>
   </div>
 </section>
 <script>

@@ -8,7 +8,8 @@ from .models import Booking, WorkingHours
 STEP_MIN = 30
 
 
-def free_slots(service, day, now=None):
+def free_slots(service, day, now=None, exclude=None):
+    """exclude — ауыстырылып жатқан жазылудың id-і: ол өз орнын бос емес деп санатпайды."""
     now = now or timezone.now()
     wh = WorkingHours.objects.filter(weekday=day.weekday()).first()
     if not wh or wh.is_day_off or not wh.start or not wh.end:
@@ -21,8 +22,10 @@ def free_slots(service, day, now=None):
     start, end = at(wh.start), at(wh.end)
     brk = (at(wh.break_start), at(wh.break_end)) if wh.break_start else None
     dur = timedelta(minutes=service.duration_min)
-    busy = [(b.start, b.end) for b in Booking.objects.exclude(status='cancelled')
-            .filter(start__date=day).select_related('service')]
+    qs = Booking.objects.exclude(status='cancelled').filter(start__date=day).select_related('service')
+    if exclude:
+        qs = qs.exclude(pk=exclude)
+    busy = [(b.start, b.end) for b in qs]
     slots, t = [], start
     while t + dur <= end:
         e = t + dur

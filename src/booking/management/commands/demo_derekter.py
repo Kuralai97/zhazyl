@@ -24,6 +24,12 @@ class Command(BaseCommand):
         parser.add_argument('--services', type=int, default=50)
         parser.add_argument('--bookings', type=int, default=300)
 
+    @staticmethod
+    def past_status(rnd):
+        """Өткен жазылулар: шамамен 85 % өтті, 10 % келмеді, 5 % бас тартты (3-ЗЖ: келмей қалу ≈ 10 %)."""
+        x = rnd.random()
+        return 'done' if x < 0.85 else 'no_show' if x < 0.95 else 'cancelled'
+
     def handle(self, *args, **o):
         rnd = random.Random(o['seed'])
         Booking.objects.all().delete()
@@ -50,7 +56,7 @@ class Command(BaseCommand):
                         client_phone=f'+7700{rnd.randint(0, 9999999):07d}',
                         service=rnd.choice(services), start=t, consent=True,
                         source=rnd.choice(['online', 'phone']),
-                        status='done' if day < timezone.localdate() else 'new')
+                        status=self.past_status(rnd) if day < timezone.localdate() else 'new')
             try:
                 b.full_clean()
             except Exception:

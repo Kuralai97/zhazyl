@@ -1,39 +1,43 @@
-{% extends 'booking/base.html' %}
-{% block title %}Күндік кесте — «Ұста»{% endblock %}
+{% extends 'booking/base.html' %}{% load til %}
+{% block title %}{% t 'Күндік кесте — «Ұста»' %}{% endblock %}
 {% block body %}
 <div class="schedhead">
-  <div><p class="eyebrow">Иесінің кестесі</p><h1>{{ wd }}, {{ day|date:"d.m.Y" }}{% if day == today %} · бүгін{% endif %}</h1></div>
-  <nav class="daynav" aria-label="Күн ауыстыру">
-    <a class="chip" href="?kun={{ prev.isoformat }}">← Алдыңғы күн</a>
-    {% if day != today %}<a class="chip" href="?">Бүгін</a>{% endif %}
-    <a class="chip" href="?kun={{ next.isoformat }}">Келесі күн →</a>
+  <div><p class="eyebrow">{% t 'Иесінің кестесі' %}</p><h1>{{ wd }}, {{ day|date:"d.m.Y" }}{% if day == today %} · {% t 'бүгін' %}{% endif %}</h1></div>
+  <nav class="daynav" aria-label="{% t 'Күн ауыстыру' %}">
+    <a class="chip" href="?kun={{ prev.isoformat }}">{% t '← Алдыңғы күн' %}</a>
+    {% if day != today %}<a class="chip" href="?">{% t 'Бүгін' %}</a>{% endif %}
+    <a class="chip" href="?kun={{ next.isoformat }}">{% t 'Келесі күн →' %}</a>
+    <a class="chip" href="{% url 'booking:stats' %}">{% t 'Статистика →' %}</a>
+    <a class="chip" href="{% url 'admin:booking_statuslog_changelist' %}">{% t 'Әрекеттер журналы' %}</a>
+    <a class="chip" href="{% url 'booking:backup' %}" title="{% t 'Дерекқордың көшірмесін компьютерге жүктеу' %}">{% t 'Көшірме жүктеу' %}</a>
   </nav>
 </div>
 <div class="stats">
-  <div class="stat"><b>{{ count }}</b><span>жазылу</span></div>
-  <div class="stat"><b>{{ revenue }} ₸</b><span>күтілетін түсім</span></div>
-  <div class="stat"><b>{{ done }}</b><span>өтті</span></div>
-  <div class="stat"><b>{{ no_show }}</b><span>келмеді</span></div>
-  <div class="stat"><b>{{ cancelled }}</b><span>бас тартты</span></div>
+  <div class="stat"><b>{{ count }}</b><span>{% t 'жазылу' %}</span></div>
+  <div class="stat"><b>{{ revenue }} ₸</b><span>{% t 'күтілетін түсім' %}</span></div>
+  <div class="stat"><b>{{ done }}</b><span>{% t 'өтті' %}</span></div>
+  <div class="stat"><b>{{ no_show }}</b><span>{% t 'келмеді' %}</span></div>
+  <div class="stat"><b>{{ cancelled }}</b><span>{% t 'бас тартты' %}</span></div>
 </div>
 <div class="panel">
   {% for b in items %}
   <div class="row st-{{ b.status }}">
     <div class="time"><b>{{ b.start|time:"H:i" }}</b><span>{{ b.end|time:"H:i" }}</span></div>
-    <div class="who"><strong>{{ b.client_name }}</strong><span>{{ b.service.name }} · {{ b.client_phone }}{% if b.source == 'online' %} · онлайн{% endif %}</span></div>
+    <div class="who"><strong>{{ b.client_name }}</strong><span>{% t b.service.name %} · {{ b.client_phone }}{% if b.source == 'online' %} · {% t 'онлайн' %}{% endif %}</span></div>
     <div class="act">
-      <span class="badge">{{ b.get_status_display }}</span>
+      <span class="badge">{% t b.get_status_display %}</span>
+      {% if b.wa %}<a class="wa" href="{{ b.wa }}" target="_blank" rel="noopener" title="{% t 'Клиентке WhatsApp арқылы еске салу' %}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/></svg>{% t 'Еске салу' %}</a>{% endif %}
       {% if b.status == 'new' %}
       <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ b.pk }}">
-        <button class="chip" name="status" value="done">Өтті</button>
-        <button class="chip" name="status" value="no_show">Келмеді</button>
+        <button class="chip" name="status" value="done">{% t 'Өтті' %}</button>
+        <button class="chip" name="status" value="no_show">{% t 'Келмеді' %}</button>
       </form>
       {% endif %}
     </div>
   </div>
   {% empty %}
-  <p class="empty">Бұл күні жазылу жоқ.</p>
+  <p class="empty">{% t 'Бұл күні жазылу жоқ.' %}</p>
   {% endfor %}
 </div>
-<p><a class="back" href="/admin/">Әкімші панеліне өту →</a></p>
+<p><a class="back" href="/admin/">{% t 'Әкімші панеліне өту →' %}</a></p>
 {% endblock %}

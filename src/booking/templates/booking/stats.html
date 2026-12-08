@@ -1,0 +1,43 @@
+{% extends 'booking/base.html' %}{% load til %}
+{% block title %}{% t 'Статистика — «Ұста»' %}{% endblock %}
+{% block body %}
+<a class="back" href="{% url 'booking:schedule' %}">{% t '← Кестеге' %}</a>
+<div class="schedhead">
+  <div><p class="eyebrow">{% t 'Иесінің статистикасы' %}</p><h1>{{ since|date:"d.m" }} – {{ today|date:"d.m.Y" }}</h1></div>
+  <nav class="period" aria-label="{% t 'Кезең' %}">
+    <a class="chip" href="?kezen=7"{% if period == 7 %} aria-current="page" style="background:var(--green);color:#fff;border-color:var(--green)"{% endif %}>{% t 'Соңғы 7 күн' %}</a>
+    <a class="chip" href="?kezen=30"{% if period == 30 %} aria-current="page" style="background:var(--green);color:#fff;border-color:var(--green)"{% endif %}>{% t 'Соңғы 30 күн' %}</a>
+  </nav>
+</div>
+<div class="stats">
+  <div class="stat"><b>{{ count }}</b><span>{% t 'жазылу' %}</span></div>
+  <div class="stat"><b>{{ done }}</b><span>{% t 'өтті' %}</span></div>
+  <div class="stat">
+    <b>{% if rate is not None %}{{ rate }} %{% else %}—{% endif %}</b><span>{% t 'келмей қалу үлесі' %}</span><br>
+    {% if rate is None %}<span class="target">{% t 'мәлімет жоқ' %}</span>
+    {% elif rate <= target %}<span class="target good">{% t 'Мақсатқа жетті' %}</span>
+    {% else %}<span class="target bad">{% t 'Мақсаттан жоғары' %}</span>{% endif %}
+  </div>
+  <div class="stat"><b>{{ revenue }} ₸</b><span>{% t 'нақты түсім' %}</span></div>
+  <div class="stat"><b>{% if online is not None %}{{ online }} %{% else %}—{% endif %}</b><span>{% t 'онлайн жазылу үлесі' %}</span></div>
+  <div class="stat"><b>{{ cancelled }}</b><span>{% t 'бас тартты' %}</span></div>
+</div>
+{% if count or cancelled %}
+<div class="about" style="margin-top:0">
+  <div class="panel">
+    <h2>{% t 'Қызметтер бойынша' %}</h2>
+    <table class="tbl">
+      <thead><tr><th>{% t 'Қызмет' %}</th><th class="n">{% t 'Жазылулар' %}</th><th class="n">{% t 'Түсім' %}</th></tr></thead>
+      <tbody>{% for s in services %}<tr><td>{% t s.name %}</td><td class="n">{{ s.count }}</td><td class="n">{{ s.revenue }} ₸</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>{% t 'Апта күндері бойынша' %}</h2>
+    <div class="bars">{% for w in weekdays %}<div class="bar"><span>{{ w.wd }}</span><i style="width:{{ w.pct }}%"></i><span>{{ w.n }}</span></div>{% endfor %}</div>
+  </div>
+</div>
+{% else %}
+<div class="panel"><p class="empty">{% t 'Бұл кезеңде жазылу жоқ.' %}</p></div>
+{% endif %}
+<p class="small">{% t 'Мақсат: келмей қалу үлесі 6 %-дан аспауы керек.' %} {% t 'Келмей қалу үлесі = келмегендер / (өткендер + келмегендер). Түсім тек «Өтті» белгіленген жазылулардан есептеледі.' %}</p>
+{% endblock %}

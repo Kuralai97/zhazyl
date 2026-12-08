@@ -1,27 +1,44 @@
-{% extends 'booking/base.html' %}
-{% block title %}Менің жазылуым — «Ұста» барбершопы{% endblock %}
+{% extends 'booking/base.html' %}{% load til %}
+{% block title %}{% t 'Менің жазылуым — «Ұста» барбершопы' %}{% endblock %}
 {% block body %}
 <div class="panel">
   {% if b.status == 'cancelled' %}
-  <h1>Жазылу тоқтатылды</h1>
-  <p class="lead">Бұл уақыт енді басқа клиенттерге бос. Қайта жазылғыңыз келсе, басты бетке өтіңіз.</p>
+  <h1>{% t 'Жазылу тоқтатылды' %}</h1>
+  <p class="lead">{% t 'Бұл уақыт енді басқа клиенттерге бос. Қайта жазылғыңыз келсе, басты бетке өтіңіз.' %}</p>
   {% else %}
-  <h1>Менің жазылуым</h1>
+  <h1>{% t 'Менің жазылуым' %}</h1>
   {% endif %}
+  {% if moved %}<p class="note" role="status">{% t 'Уақыт ауыстырылды.' %}</p>{% endif %}
   <dl class="summary">
-    <dt>Қызмет</dt><dd>{{ b.service.name }}</dd>
-    <dt>Күні</dt><dd>{{ b.start|date:"d.m.Y" }}</dd>
-    <dt>Уақыты</dt><dd>{{ b.start|time:"H:i" }}</dd>
-    <dt>Күйі</dt><dd>{{ b.get_status_display }}</dd>
+    <dt>{% t 'Қызмет' %}</dt><dd>{% t b.service.name %}</dd>
+    <dt>{% t 'Күні' %}</dt><dd>{{ b.start|date:"d.m.Y" }}</dd>
+    <dt>{% t 'Уақыты' %}</dt><dd>{{ b.start|time:"H:i" }}</dd>
+    <dt>{% t 'Күйі' %}</dt><dd>{% t b.get_status_display %}</dd>
   </dl>
-  {% if can_cancel %}
+  {% if can_change %}
   <form method="post">{% csrf_token %}
-    <p class="lead">Келе алмасаңыз, жазылудан бас тартыңыз — уақытыңыз басқа клиентке берілсін.</p>
-    <button class="btn btn-ghost" type="submit">Жазылудан бас тарту</button>
+    <p class="lead">{% t 'Келе алмасаңыз, жазылудан бас тартыңыз — уақытыңыз басқа клиентке берілсін.' %}</p>
+    <button class="btn btn-ghost" type="submit" name="action" value="cancel">{% t 'Жазылудан бас тарту' %}</button>
   </form>
+
+  <section class="subpanel" id="auystyru">
+    <h2>{% t 'Уақытты ауыстыру' %}</h2>
+    <p class="lead">{% t 'Жаңа күнді таңдаңыз' %}</p>
+    <div class="days">{% for x in days %}<a href="?kun={{ x.d.isoformat }}#auystyru"{% if x.d == day %} class="on" aria-current="date"{% endif %}><small>{{ x.wd }}</small><b>{{ x.d|date:"d.m" }}</b></a>{% endfor %}</div>
+    <form method="post" action="?kun={{ day.isoformat }}#auystyru">{% csrf_token %}
+      {% for e in form.non_field_errors %}<p class="alert">{{ e }}</p>{% endfor %}
+      {% if form.start.errors %}<p class="err">{{ form.start.errors.0 }}</p>{% endif %}
+      <p><b>{{ day|date:"d.m.Y" }}</b> — {% t 'бос уақыт' %}</p>
+      <div class="slots">
+      {% for x in slots %}<label class="slot"><input type="radio" name="start" value="{{ x.isoformat }}" aria-label="{{ x|time:'H:i' }}"><span>{{ x|time:"H:i" }}</span></label>
+      {% empty %}<p class="empty">{% t 'Бұл күні бос уақыт жоқ. Басқа күнді таңдаңыз.' %}</p>{% endfor %}
+      </div>
+      {% if slots %}<p><button class="btn btn-sec" type="submit" name="action" value="move">{% t 'Ауыстыру' %}</button></p>{% endif %}
+    </form>
+  </section>
   {% elif b.status != 'cancelled' %}
-  <p class="lead">Бұл жазылудан енді бас тарту мүмкін емес: уақыты өтіп кеткен немесе ол аяқталған.</p>
+  <p class="lead">{% t 'Бұл жазылуды енді өзгерту мүмкін емес: уақыты өтіп кеткен немесе ол аяқталған.' %}</p>
   {% endif %}
-  <p><a class="back" href="{% url 'booking:index' %}">← Басты бетке</a></p>
+  <p><a class="back" href="{% url 'booking:index' %}">{% t '← Басты бетке' %}</a></p>
 </div>
 {% endblock %}
