@@ -96,7 +96,12 @@ class Booking(models.Model):
 # --- 6-нұсқа: шаш үлгілері ---
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-photo_storage = FileSystemStorage(location=BASE_DIR / 'media', base_url='/media/')
+PHOTO_STORAGE = FileSystemStorage(location=BASE_DIR / 'media', base_url='/media/')
+
+
+def photo_storage():
+    """Сақтау орны функция арқылы беріледі: миграцияға компьютердің абсолютті жолы жазылмайды."""
+    return PHOTO_STORAGE
 
 
 class Style(models.Model):
