@@ -16,7 +16,7 @@ from . import notify
 from .backup import make_backup
 from .forms import BookingForm, MoveForm
 from .i18n import LANGS, WEEKDAYS, get_lang, tr
-from .models import Booking, Service, StatusLog, Style, photo_storage
+from .models import PHOTO_STORAGE, Booking, Service, StatusLog, Style
 from .rules import limit_error
 from .slots import free_slots
 
@@ -86,9 +86,9 @@ def styles(request):
 
 def media(request, path):
     """Иесі жүктеген үлгі суреттері (тек ulgi/ папкасынан)."""
-    if not path.startswith('ulgi/') or '..' in path or not photo_storage.exists(path):
+    if not path.startswith('ulgi/') or '..' in path or not PHOTO_STORAGE.exists(path):
         raise Http404
-    return FileResponse(photo_storage.open(path, 'rb'))
+    return FileResponse(PHOTO_STORAGE.open(path, 'rb'))
 
 
 def book(request, service_id):

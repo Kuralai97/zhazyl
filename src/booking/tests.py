@@ -482,3 +482,13 @@ class BackupTests(TransactionTestCase):
             self.assertIn('тексеруден өтті', out.getvalue())
             self.assertLessEqual(len(list(Path(d).glob('zhazyl-*.sqlite3'))), 2)
 
+
+
+class MigrationsTests(TestCase):
+    """Модельдегі әр өзгеріске миграция бар: ешбір компьютерде «changes not yet reflected» шықпайды."""
+
+    def test_no_missing_migrations(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+        call_command('makemigrations', 'booking', '--check', '--dry-run', stdout=StringIO())
