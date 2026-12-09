@@ -12,7 +12,8 @@
 set -e
 cd "$(dirname "$0")/.."
 export DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1,.app.github.dev"
-export DJANGO_CSRF_TRUSTED_ORIGINS="https://*.app.github.dev"
+# Codespaces форманың Origin-ін https://localhost:8000 деп жібереді, сондықтан ол да сенімді тізімде
+export DJANGO_CSRF_TRUSTED_ORIGINS="https://*.app.github.dev,https://localhost:8000"
 case "$1" in
   setup)
     pip install -q -r requirements.txt -r requirements-dev.txt pytest playwright
