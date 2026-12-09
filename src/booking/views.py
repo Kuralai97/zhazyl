@@ -16,7 +16,7 @@ from . import notify
 from .backup import make_backup
 from .forms import BookingForm, MoveForm
 from .i18n import LANGS, WEEKDAYS, get_lang, tr
-from .models import ILLUSTRATION_DIR, PHOTO_STORAGE, Booking, Service, StatusLog, Style
+from .models import ILLUSTRATION_DIR, SITE_PHOTO_DIR, PHOTO_STORAGE, Booking, Service, StatusLog, Style
 from .rules import limit_error
 from .slots import free_slots
 
@@ -67,12 +67,29 @@ def next_free(services, days=7):
     return None
 
 
+def service_groups(services):
+    """Бірдей атаулы қызметтер бір жолға жиналады: «Шаш алу №3» → «Шаш алу», бағасы «бастап»."""
+    groups = {}
+    for s in services:
+        name = s.name.partition(' №')[0]
+        g = groups.setdefault(name, {'name': name, 'items': []})
+        g['items'].append(s)
+    out = []
+    for g in groups.values():
+        items = sorted(g['items'], key=lambda s: (s.price, s.duration_min))
+        prices = {s.price for s in items}
+        durs = sorted({s.duration_min for s in items})
+        out.append({'name': g['name'], 'first': items[0], 'price': items[0].price, 'from': len(prices) > 1,
+                    'dur': durs[0], 'dur_to': durs[-1] if len(durs) > 1 else None})
+    return sorted(out, key=lambda g: g['name'])
+
+
 def index(request):
     """ZHL-20: қызметтер тізімі бағасымен."""
     services = list(Service.objects.filter(is_active=True))
     return render(request, 'booking/index.html', {
-        'services': services, 'nearest': next_free(services), 'today': timezone.localdate(),
-        'styles': Style.objects.filter(is_active=True)[:4],
+        'services': services, 'groups': service_groups(services), 'nearest': next_free(services),
+        'today': timezone.localdate(), 'styles': Style.objects.filter(is_active=True)[:4],
     })
 
 
@@ -91,9 +108,9 @@ def media(request, path):
     return FileResponse(PHOTO_STORAGE.open(path, 'rb'))
 
 
-def illustration(request, name):
+def illustration(request, name, folder=ILLUSTRATION_DIR):
     """Шаш үлгілерінің ЖИ суреттемелері (репозиторийде сақталады)."""
-    path = ILLUSTRATION_DIR / name
+    path = folder / name
     if '/' in name or '..' in name or not path.is_file():
         raise Http404
     return FileResponse(open(path, 'rb'), content_type='image/webp')
@@ -261,3 +278,8 @@ def backup_download(request):
     """Иесі бір басумен дерекқордың жаңа көшірмесін өз компьютеріне жүктеп алады."""
     path = make_backup()
     return FileResponse(open(path, 'rb'), as_attachment=True, filename=path.name)
+
+
+def site_photo(request, name):
+    """Сайттың безендіру суреттері (ЖИ суреттемелері, booking/suret/)."""
+    return illustration(request, name, folder=SITE_PHOTO_DIR)

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{% t "«Ұста» барбершопы — онлайн жазылу" %}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{
   --ink:#1b1713; --muted:#6b6256; --paper:#f3ede2; --card:#fffdf8; --line:#e3d9c7;
   --green:#1d1915; --green-2:#8a2c1d; --brass:#b4893f; --brass-soft:#f1e4cb; --red:#8a2c1d; --red-2:#6d2115;
   --ok:#2f6f48; --err:#a3341f; --err-bg:#fbe9e4;
   --ornament:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='14'%3E%3Cpath d='M2 13Q2 3 10 3Q15 3 15 8Q15 11 12 11Q10 11 10 9M30 13Q30 3 22 3Q17 3 17 8Q17 11 20 11Q22 11 22 9M16 13V6' fill='none' stroke='%23b4893f' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
-  --display:"Unbounded",system-ui,sans-serif; --body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -21,13 +21,13 @@ a{color:inherit}
 .top{background:var(--green);color:#fff}
 .band{height:14px;background:var(--green) var(--ornament) repeat-x center;opacity:1}
 .band.light{background-color:transparent;opacity:.7}
-.top-in{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top-in{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .logo{width:42px;height:42px;border-radius:12px;background:var(--red);display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--brass)}
 .brand b{font-family:var(--display);font-size:1.2rem;font-weight:800;letter-spacing:.01em}
 .brand small{display:block;font-size:.75rem;opacity:.75;letter-spacing:.08em;text-transform:uppercase}
 .meta{font-size:.85rem;opacity:.85}
-main{max-width:960px;margin:0 auto;padding:24px 20px 48px}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 56px}
 h1{font-family:var(--display);font-weight:700;letter-spacing:-.01em;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:0 0 8px;text-wrap:balance}
 .lead{color:var(--muted);margin:0 0 24px;max-width:60ch}
 .steps{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none;font-size:.85rem;color:var(--muted)}
@@ -75,7 +75,8 @@ h1{font-family:var(--display);font-weight:700;letter-spacing:-.01em;font-size:cl
 .consent input{margin-top:4px;width:18px;height:18px;accent-color:var(--green)}
 .err{color:var(--err);font-size:.88rem}
 .alert{background:var(--err-bg);color:var(--err);border-radius:10px;padding:10px 14px;font-weight:600;margin-bottom:14px}
-.btn{font:inherit;font-weight:700;font-family:var(--display);font-size:.95rem;background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;width:100%;max-width:320px}
+.btn{font:inherit;font-weight:700;font-family:var(--display);font-size:.95rem;background:var(--red);color:#fff;border:0;border-radius:6px;padding:14px 22px;cursor:pointer;width:100%;max-width:320px;letter-spacing:.04em;text-transform:uppercase;transition:background .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
 .btn:hover{background:var(--red-2)}
 .btn-link{display:inline-block;text-align:center;text-decoration:none;width:auto}
 .btn-line{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}.btn-line:hover{background:var(--ink);color:#fff}
@@ -174,10 +175,64 @@ footer{max-width:960px;margin:0 auto;padding:16px 20px 32px;color:var(--muted);f
 .style .act{margin-top:auto;justify-content:flex-start;padding-top:6px}
 .style .act a{color:var(--red);font-weight:700;text-decoration:none;font-size:.92rem}
 .tag{font-size:.75rem;color:var(--muted)}
+
+/* ===== басты бет: фото-бөлімдер (7-нұсқа) ===== */
+body.home main{max-width:none;padding:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,.sec h2,.panel h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em}
+h2{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.1;margin:0 0 20px}
+.cover{position:relative;min-height:calc(100vh - 86px);display:grid;grid-template-rows:1fr auto;color:#fff;
+  background:linear-gradient(90deg,rgba(14,12,10,.9) 0%,rgba(14,12,10,.62) 48%,rgba(14,12,10,.18) 100%),var(--cover) 70% center/cover no-repeat}
+.cover-in{max-width:1120px;width:100%;margin:0 auto;padding:72px 24px 40px;align-self:center}
+.cover h1{font-size:clamp(2.6rem,6.2vw,4.8rem);line-height:1.02;max-width:12ch;margin:0 0 18px;font-weight:700}
+.cover .lead{color:#e3dacb;font-size:1.1rem;max-width:42ch;margin-bottom:28px}
+.cover .eyebrow,.dark .eyebrow{color:var(--brass)}
+.btn-ghost-light{background:transparent;border:1.5px solid rgba(255,255,255,.7);color:#fff}.btn-ghost-light:hover{background:#fff;color:var(--ink)}
+.cover-facts{max-width:1120px;width:100%;margin:0 auto;padding:0 24px 28px;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.fact{border-top:1px solid rgba(255,255,255,.25);padding:16px 18px 0 0}
+.fact small{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);font-weight:700;margin-bottom:4px}
+.fact b{font-family:var(--display);font-size:1.7rem;font-weight:600;margin-right:8px}.fact span{color:#d6ccbc;font-size:.9rem}
+section.dark,section.light,section.paper{padding:96px 0}
+.dark{background:#15120f;color:#efe8dc}.dark .small,.dark .empty{color:#a99d8b}
+.light{background:#fbf7f0}.paper{background:var(--paper)}
+.split{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:center}
+.split.rev{grid-template-columns:.85fr 1.15fr}
+img.side{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;display:block}
+ul.price{list-style:none;margin:0 0 18px;padding:0;color:#efe8dc;font-family:var(--body);font-weight:400;white-space:normal}
+ul.price a{display:grid;grid-template-columns:auto 1fr auto auto;align-items:end;gap:14px;padding:14px 0;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.08)}
+ul.price i{border-bottom:1px dotted rgba(239,232,220,.35);margin-bottom:7px}
+.p-name{font-family:var(--display);font-size:1.25rem;text-transform:uppercase;letter-spacing:.03em}
+.p-name small{display:block;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:.82rem;color:#a99d8b}
+.p-cost{font-family:var(--display);font-size:1.25rem;color:var(--brass);white-space:nowrap;text-align:right}
+.p-cost small{display:block;font-family:var(--body);font-size:.72rem;color:#a99d8b}
+.p-go{font-size:.85rem;font-weight:700;color:#fff;opacity:.55;transition:opacity .15s,transform .15s}
+ul.price a:hover .p-go{opacity:1;transform:translateX(3px)}ul.price a:hover .p-name{color:var(--brass)}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.shot{position:relative;display:block;overflow:hidden;border-radius:4px;text-decoration:none;background:#222;aspect-ratio:4/5}
+.shot img,.shot .sketch{width:100%;height:100%;object-fit:cover;filter:grayscale(1);transition:filter .3s,transform .4s}
+.shot:hover img{filter:grayscale(0);transform:scale(1.03)}
+.shot span{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;color:#fff;font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.sec{align-items:flex-end;margin-bottom:28px}.sec h2{margin:0;font-size:clamp(1.8rem,3.6vw,2.6rem)}
+.paper p{color:var(--muted)}
+.big-steps{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:18px}
+.big-steps li{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start}
+.big-steps b{font-family:var(--display);font-size:2.6rem;line-height:1;color:var(--brass)}
+.big-steps span{padding-top:6px;color:#d6ccbc}
+.foot{background:#0f0d0b;color:#a99d8b;max-width:none;padding:0}
+.foot-in{max-width:1120px;margin:0 auto;padding:48px 24px 24px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px}
+.foot small{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);font-weight:700;margin-bottom:6px}
+.foot p{margin:0}.foot a{color:#efe8dc}
+.foot-brand{font-family:var(--display);font-size:1.6rem;color:#fff;text-transform:uppercase}
+.foot-note{max-width:1120px;margin:0 auto;padding:18px 24px 32px;border-top:1px solid rgba(255,255,255,.08);font-size:.8rem}
+.band.light{background-color:#0f0d0b;opacity:1;margin:0}
+@media (max-width:860px){.split,.split.rev{grid-template-columns:1fr;gap:36px}.split.rev img.side{order:2}
+  img.side{aspect-ratio:4/3}.gallery{grid-template-columns:repeat(2,1fr)}.cover-facts{grid-template-columns:1fr}
+  .fact{padding:12px 0}.foot-in{grid-template-columns:1fr}section.dark,section.light,section.paper{padding:64px 0}
+  ul.price a{grid-template-columns:1fr auto;}ul.price i,.p-go{display:none}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
-<body>
+<body class="{% block bodyclass %}{% endblock %}">
 <header class="top"><div class="top-in">
   <a class="brand" href="{% url 'booking:index' %}">
     <span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span>
@@ -197,6 +252,12 @@ footer{max-width:960px;margin:0 auto;padding:16px 20px 32px;color:var(--muted);f
 <div class="band" aria-hidden="true"></div>
 <main>{% block body %}{% endblock %}</main>
 <div class="band light" aria-hidden="true"></div>
-<footer><p class="meta">{% t "Дс–Сб 10:00–20:00 · Жексенбі — демалыс" %}</p>{% t "«Ұста» барбершопы · Аты мен телефоныңыз тек жазылу үшін қолданылады." %}</footer>
+<footer class="foot"><div class="foot-in">
+  <div><b class="foot-brand">«Ұста»</b><p>{% t 'барбершоп · Астана' %}</p></div>
+  <div><small>{% t 'Жұмыс уақыты' %}</small><p>{% t "Дс–Сб 10:00–20:00 · Жексенбі — демалыс" %}</p></div>
+  <div><small>{% t 'Жазылу' %}</small><p><a href="{% url 'booking:index' %}#qyzmetter">{% t 'Уақыт таңдау' %}</a> · <a href="{% url 'booking:styles' %}">{% t 'Шаш үлгілері' %}</a></p></div>
+</div>
+<p class="foot-note">{% t "«Ұста» барбершопы · Аты мен телефоныңыз тек жазылу үшін қолданылады." %} {% t 'Сайттағы суреттер — ЖИ суреттемелері (Higgsfield).' %}</p>
+</footer>
 </body>
 </html>

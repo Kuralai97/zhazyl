@@ -480,6 +480,24 @@ class Version6Tests(TestCase):
         Style.objects.update(illustration='zhoq.webp')
         self.assertContains(self.client.get('/ulgiler/'), 'class="sketch"')
 
+    def test_index_groups_numbered_services(self):
+        Service.objects.create(name='Шаш алу №2', duration_min=60, price=8000)
+        Service.objects.create(name='Шаш алу №3', duration_min=30, price=4000)
+        r = self.client.get('/')
+        self.assertEqual(r.content.decode().count('class="p-name">Шаш алу<'), 1)
+        self.assertContains(r, '4000 ₸')
+        self.assertContains(r, 'бастап')
+
+    def test_site_photo_view(self):
+        from .models import SITE_PHOTO_DIR
+        f = SITE_PHOTO_DIR / 'test-only.webp'
+        f.write_bytes(b'RIFF0000WEBP')
+        try:
+            self.assertEqual(self.client.get('/suret/test-only.webp').status_code, 200)
+        finally:
+            f.unlink()
+        self.assertEqual(self.client.get('/suret/zhoq.webp').status_code, 404)
+
     def test_payment_at_place_shown(self):
         self.assertContains(self.client.get('/'), 'қызметтен кейін, шаштаразда')
         self.book(2, 12)
