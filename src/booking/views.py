@@ -154,7 +154,8 @@ def done(request):
     if not pk:
         raise Http404('Жазылу табылмады')
     b = get_object_or_404(Booking, pk=pk)
-    return render(request, 'booking/done.html', {'b': b, 'link': manage_link(request, b)})
+    path = reverse('booking:manage', args=[signing.dumps(b.pk, salt=SALT)])
+    return render(request, 'booking/done.html', {'b': b, 'link': manage_link(request, b), 'path': path})
 
 
 def manage(request, token):

@@ -12,6 +12,8 @@
   </dl>
   <div class="linkbox">
     <p><strong>{% t 'Жазылуыңыздың жеке сілтемесі.' %}</strong> {% t 'Оны сақтап қойыңыз: жоспарыңыз өзгерсе, осы сілтеме арқылы жазылуды ауыстыра не одан бас тарта аласыз.' %}</p>
+    <p><a class="btn btn-link" href="{{ path }}">{% t 'Жазылуымды ашу' %}</a></p>
+    <p class="small">{% t 'Не сілтемені көшіріп, өзіңізге сақтап қойыңыз:' %}</p>
     <div class="copyrow"><input id="link" type="text" value="{{ link }}" readonly aria-label="{% t 'Жеке сілтеме' %}"><button class="chip" type="button" id="copy">{% t 'Көшіру' %}</button></div>
     <p class="hint" id="copied" aria-live="polite" data-ok="{% t 'Көшірілді.' %}" data-sel="{% t 'Сілтеме белгіленді — көшіріңіз (Ctrl + C).' %}"></p>
   </div>
