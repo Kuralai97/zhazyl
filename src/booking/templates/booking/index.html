@@ -1,94 +1,95 @@
-{% extends 'booking/base.html' %}{% load til %}
+{% extends 'booking/base.html' %}{% load til ulgi %}
+{% block bodyclass %}home{% endblock %}
 {% block body %}
-<section class="hero">
-  <div>
-    <p class="eyebrow">{% t 'Астана · ерлер барбершопы' %}</p>
+<section class="cover" style="--cover:url('{% url 'booking:photo' 'hero.webp' %}')">
+  <div class="cover-in">
+    <p class="eyebrow">{% t '«Ұста» барбершопы · Астана' %}</p>
     <h1>{% t 'Қоңырау шалмай-ақ жазылыңыз' %}</h1>
-    <p class="lead">{% t 'Қызметті таңдаңыз, шебердің бос уақытын көріп, бір минутта жазылыңыз.' %}</p>
+    <p class="lead">{% t 'Ерлер шашы, сақал және балалар шашы. Бос уақытты көріп, бір минутта жазыласыз.' %}</p>
     <div class="hero-actions">
-      <a class="btn btn-link" href="#qyzmetter">{% t 'Жазылу' %}</a>
-      <a class="btn btn-link btn-line" href="{% url 'booking:styles' %}">{% t 'Шаш үлгілері' %}</a>
+      <a class="btn btn-link" href="#qyzmetter">{% t 'Уақыт таңдау' %}</a>
+      <a class="btn btn-link btn-ghost-light" href="{% url 'booking:styles' %}">{% t 'Шаш үлгілері' %}</a>
     </div>
   </div>
-  <aside class="nearest" aria-label="{% t 'Ең жақын бос уақыт' %}">
-    <small>{% t 'Ең жақын бос уақыт' %}</small>
-    {% if nearest %}
-    <div><b>{{ nearest|time:"H:i" }}</b><span>{% if nearest.date == today %}{% t 'бүгін' %}{% else %}{{ nearest|date:"d.m" }}{% endif %} · {% t 'қысқа қызметтер үшін' %}</span></div>
-    {% else %}
-    <div><span>{% t 'Алдағы 7 күнде бос уақыт жоқ. Кейінірек қайта қараңыз.' %}</span></div>
-    {% endif %}
-    <span>{% t 'Шебер: Әлібек Сапаров' %}</span>
-  </aside>
+  <div class="cover-facts">
+    <div class="fact">
+      <small>{% t 'Ең жақын бос уақыт' %}</small>
+      {% if nearest %}<b>{{ nearest|time:"H:i" }}</b><span>{% if nearest.date == today %}{% t 'бүгін' %}{% else %}{{ nearest|date:"d.m" }}{% endif %} · {% t 'қысқа қызметтер үшін' %}</span>
+      {% else %}<span>{% t 'Алдағы 7 күнде бос уақыт жоқ. Кейінірек қайта қараңыз.' %}</span>{% endif %}
+    </div>
+    <div class="fact"><small>{% t 'Жұмыс уақыты' %}</small><b>10:00–20:00</b><span>{% t 'Дүйсенбі–сенбі' %}</span></div>
+    <div class="fact"><small>{% t 'Төлем' %}</small><b>{% t 'Орнында' %}</b><span>{% t 'қызметтен кейін, шаштаразда' %}</span></div>
+  </div>
 </section>
-<section class="block" id="qyzmetter">
-<div class="sec"><h2>{% t 'Қызметтер' %}</h2></div>
-<ol class="steps"><li class="on"><i>1</i>{% t 'Қызмет' %}</li><li><i>2</i>{% t 'Күн мен уақыт' %}</li><li><i>3</i>{% t 'Деректер' %}</li></ol>
-{% if services %}
-<div class="tools">
-  <select id="q" aria-label="{% t 'Қызметті таңдау' %}">
-    <option value="">{% t 'Барлық қызметтер' %}</option>
-    {% for s in services %}<option value="{{ s.pk }}">{% t s.name %} — {{ s.price }} ₸</option>{% endfor %}
-  </select>
-  <button class="chip" type="button" data-dur="" aria-pressed="true">{% t 'Барлығы' %}</button>
-  <button class="chip" type="button" data-dur="30" aria-pressed="false">30 {% t 'мин' %}</button>
-  <button class="chip" type="button" data-dur="60" aria-pressed="false">60 {% t 'мин' %}</button>
-</div>
-{% endif %}
-<div class="grid" id="services">
-{% for s in services %}
-<a class="card" href="{% url 'booking:book' s.pk %}" data-id="{{ s.pk }}" data-dur="{{ s.duration_min }}">
-  <span><strong>{% t s.name %}</strong><span class="dur">{{ s.duration_min }} {% t 'мин' %}</span><br><span class="go">{% t 'Уақыт таңдау →' %}</span></span>
-  <span class="price">{{ s.price }} ₸</span>
-</a>
-{% empty %}
-<div class="panel"><p class="empty">{% t 'Қызметтер әзірге қосылмаған.' %}</p></div>
-{% endfor %}
-</div>
 
-<p class="empty" id="none" hidden>{% t 'Бұл сүзгіге сай қызмет жоқ. Басқа ұзақтықты не «Барлық қызметтер» таңдаңыз.' %}</p>
+<section class="dark" id="qyzmetter">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">{% t 'Бағалар' %}</p>
+      <h2>{% t 'Қызметтер' %}</h2>
+      {% if groups %}
+      <ul class="price">
+        {% for g in groups %}
+        <li><a href="{% url 'booking:book' g.first.pk %}">
+          <span class="p-name">{% t g.name %}<small>{{ g.dur }}{% if g.dur_to %}–{{ g.dur_to }}{% endif %} {% t 'мин' %}</small></span>
+          <i aria-hidden="true"></i>
+          <span class="p-cost">{{ g.price }} ₸{% if g.from %}<small>{% t 'бастап' %}</small>{% endif %}</span>
+          <span class="p-go">{% t 'Жазылу →' %}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">{% t 'Қызметтер әзірге қосылмаған.' %}</p>
+      {% endif %}
+      <p class="small">{% t 'Бір уақытта бір ғана клиент қабылданады. Төлем қызметтен кейін, шаштаразда; сайтта ақы алынбайды.' %}</p>
+    </div>
+    <img class="side" src="{% url 'booking:photo' 'quraldar.webp' %}" alt="{% t 'Шебердің құралдары: ұстара, қайшы, тарақ, машинка' %}" loading="lazy">
+  </div>
 </section>
+
 {% if styles %}
-<section class="block">
-  <div class="sec"><h2>{% t 'Шаш үлгілері' %}</h2><a href="{% url 'booking:styles' %}">{% t 'Барлығын көру →' %}</a></div>
-  <div class="styles">{% for x in styles %}{% include 'booking/_style.html' with x=x short=True %}{% endfor %}</div>
+<section class="light">
+  <div class="wrap">
+    <div class="sec"><div><p class="eyebrow">{% t 'Не таңдарыңызды білмесеңіз' %}</p><h2>{% t 'Шаш үлгілері' %}</h2></div><a href="{% url 'booking:styles' %}">{% t 'Барлығын көру →' %}</a></div>
+    <div class="gallery">
+      {% for x in styles %}
+      <a class="shot" href="{% url 'booking:styles' %}">
+        {% if x.photo %}<img src="{{ x.photo.url }}" alt="{% style_text x 'name' %}" loading="lazy">{% elif x.has_illustration %}<img src="{% url 'booking:illustration' x.illustration %}" alt="{% style_text x 'name' %}" loading="lazy">{% else %}{% sketch x %}{% endif %}
+        <span>{% style_text x 'name' %}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
 </section>
 {% endif %}
-<section class="about">
-  <div class="panel">
-    <h2>{% t 'Барбершоп туралы' %}</h2>
-    <p>{% t '«Ұста» — Астанадағы шағын барбершоп. Клиенттерді шебер Әлібек Сапаров өзі қабылдайды: ерлер шашы, сақал түзету және балалар шашы.' %}</p>
-    <p>{% t 'Бір уақытта бір ғана клиент қабылданады, сондықтан жазылу міндетті. Бос уақыт кестеден автоматты түрде есептеледі.' %}</p>
-  </div>
-  <div class="panel">
-    <h2>{% t 'Жұмыс уақыты' %}</h2>
-    <dl class="summary hours"><dt>{% t 'Дүйсенбі–сенбі' %}</dt><dd>10:00–20:00</dd><dt>{% t 'Түскі үзіліс' %}</dt><dd>14:00–15:00</dd><dt>{% t 'Жексенбі' %}</dt><dd>{% t 'демалыс' %}</dd><dt>{% t 'Төлем' %}</dt><dd>{% t 'қызметтен кейін, шаштаразда' %}</dd></dl>
-    <p class="small">{% t 'Сайтта ақы алынбайды: сайт тек уақытты брондайды.' %}</p>
-  </div>
-  <div class="panel">
-    <h2>{% t 'Қалай жазылуға болады' %}</h2>
-    <ol class="how"><li>{% t 'Қызметті таңдаңыз.' %}</li><li>{% t 'Күн мен бос уақытты таңдаңыз.' %}</li><li>{% t 'Атыңыз бен телефоныңызды жазыңыз. Жеке сілтеме арқылы кейін жазылуды ауыстыра не одан бас тарта аласыз.' %}</li></ol>
+
+<section class="paper">
+  <div class="wrap split rev">
+    <img class="side" src="{% url 'booking:photo' 'ishki.webp' %}" alt="{% t 'Барбершоптың іші: креслолар мен айналар' %}" loading="lazy">
+    <div>
+      <p class="eyebrow">{% t 'Барбершоп туралы' %}</p>
+      <h2>{% t 'Шебер өзі қабылдайды' %}</h2>
+      <p>{% t '«Ұста» — Астанадағы шағын барбершоп. Клиенттерді шебер Әлібек Сапаров өзі қабылдайды: ерлер шашы, сақал түзету және балалар шашы.' %}</p>
+      <p>{% t 'Бір уақытта бір ғана клиент қабылданады, сондықтан жазылу міндетті. Бос уақыт кестеден автоматты түрде есептеледі.' %}</p>
+      <dl class="summary hours"><dt>{% t 'Дүйсенбі–сенбі' %}</dt><dd>10:00–20:00</dd><dt>{% t 'Түскі үзіліс' %}</dt><dd>14:00–15:00</dd><dt>{% t 'Жексенбі' %}</dt><dd>{% t 'демалыс' %}</dd><dt>{% t 'Төлем' %}</dt><dd>{% t 'қызметтен кейін, шаштаразда' %}</dd></dl>
+      <p class="small">{% t 'Сайтта ақы алынбайды: сайт тек уақытты брондайды.' %}</p>
+    </div>
   </div>
 </section>
-<script>
-(function () {
-  var q = document.getElementById('q'); if (!q) return;
-  var chips = document.querySelectorAll('.chip'), dur = '';
-  function apply() {
-    var id = q.value, shown = 0;
-    document.querySelectorAll('#services .card').forEach(function (c) {
-      var ok = (!id || c.dataset.id === id) && (!dur || c.dataset.dur === dur);
-      c.hidden = !ok; if (ok) shown++;
-    });
-    document.getElementById('none').hidden = shown > 0;
-  }
-  q.addEventListener('change', apply);
-  chips.forEach(function (b) {
-    b.addEventListener('click', function () {
-      dur = b.dataset.dur;
-      chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      apply();
-    });
-  });
-})();
-</script>
+
+<section class="dark">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">{% t 'Үш қадам' %}</p>
+      <h2>{% t 'Қалай жазылуға болады' %}</h2>
+      <ol class="big-steps">
+        <li><b>1</b><span>{% t 'Қызметті таңдаңыз.' %}</span></li>
+        <li><b>2</b><span>{% t 'Күн мен бос уақытты таңдаңыз.' %}</span></li>
+        <li><b>3</b><span>{% t 'Атыңыз бен телефоныңызды жазыңыз. Жеке сілтеме арқылы кейін жазылуды ауыстыра не одан бас тарта аласыз.' %}</span></li>
+      </ol>
+      <a class="btn btn-link" href="#qyzmetter">{% t 'Уақыт таңдау' %}</a>
+    </div>
+    <img class="side" src="{% url 'booking:photo' 'saqal-jumys.webp' %}" alt="{% t 'Шебер сақалды машинкамен түзетіп жатыр' %}" loading="lazy">
+  </div>
+</section>
 {% endblock %}

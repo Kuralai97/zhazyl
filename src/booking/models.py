@@ -106,6 +106,7 @@ def photo_storage():
 
 
 ILLUSTRATION_DIR = Path(__file__).resolve().parent / 'ulgi_suret'
+SITE_PHOTO_DIR = Path(__file__).resolve().parent / 'suret'
 
 
 class Style(models.Model):
