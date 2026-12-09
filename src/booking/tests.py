@@ -498,6 +498,14 @@ class Version6Tests(TestCase):
             f.unlink()
         self.assertEqual(self.client.get('/suret/zhoq.webp').status_code, 404)
 
+    def test_done_page_has_open_button(self):
+        self.book(2, 12)
+        r = self.client.get('/dayin/')
+        self.assertContains(r, 'Жазылуымды ашу')
+        path = r.context['path']
+        self.assertTrue(path.startswith('/zhazylu/basqaru/'))
+        self.assertEqual(self.client.get(path).status_code, 200)
+
     def test_payment_at_place_shown(self):
         self.assertContains(self.client.get('/'), 'қызметтен кейін, шаштаразда')
         self.book(2, 12)
