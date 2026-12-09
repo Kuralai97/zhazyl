@@ -506,6 +506,13 @@ class Version6Tests(TestCase):
         self.assertTrue(path.startswith('/zhazylu/basqaru/'))
         self.assertEqual(self.client.get(path).status_code, 200)
 
+    def test_links_use_site_url_when_set(self):
+        from django.test import override_settings
+        self.book(2, 12)
+        with override_settings(SITE_URL='https://demo-8000.app.github.dev/'):
+            r = self.client.get('/dayin/')
+        self.assertContains(r, 'value="https://demo-8000.app.github.dev/zhazylu/basqaru/')
+
     def test_payment_at_place_shown(self):
         self.assertContains(self.client.get('/'), 'қызметтен кейін, шаштаразда')
         self.book(2, 12)

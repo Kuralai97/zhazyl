@@ -2,6 +2,7 @@ from collections import Counter
 from datetime import date, timedelta
 from urllib.parse import quote
 
+from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core import signing
 from django.core.exceptions import ValidationError
@@ -27,7 +28,10 @@ NO_SHOW_TARGET = 6  # %, 3-ЗЖ мақсаты: келмей қалу 10 % → 6
 def manage_link(request, booking):
     """Клиенттің жеке сілтемесі: қол қойылған токен, дерекқорда сақталмайды."""
     token = signing.dumps(booking.pk, salt=SALT)
-    return request.build_absolute_uri(reverse('booking:manage', args=[token]))
+    path = reverse('booking:manage', args=[token])
+    if settings.SITE_URL:  # сайттың сырттан ашылатын мекенжайы (Codespaces, сервер)
+        return settings.SITE_URL.rstrip('/') + path
+    return request.build_absolute_uri(path)
 
 
 def pick_day(request, today, limit=30):
