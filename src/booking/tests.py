@@ -456,6 +456,11 @@ class Version6Tests(TestCase):
         self.assertEqual(self.client.get('/media/ulgi/zhoq.jpg').status_code, 404)
 
 
+    def test_booking_title_uses_local_time(self):
+        b = Booking.objects.create(client_name='Т', client_phone='+77010000000', service=self.svc,
+                                   start=self.at(2, 12), consent=True)
+        self.assertTrue(str(b).split(' — ')[0].endswith('12:00'))
+
     def test_payment_at_place_shown(self):
         self.assertContains(self.client.get('/'), 'қызметтен кейін, шаштаразда')
         self.book(2, 12)
