@@ -90,7 +90,8 @@ class Booking(models.Model):
                 raise ValidationError(f'Бұл уақыт бос емес: {b.start:%H:%M}–{b.end:%H:%M} жазылумен қабаттасады.')
 
     def __str__(self):
-        return f'{self.start:%d.%m %H:%M} — {self.client_name}, {self.service.name}'
+        from django.utils.timezone import localtime
+        return f'{localtime(self.start):%d.%m %H:%M} — {self.client_name}, {self.service.name}'
 
 
 # --- 6-нұсқа: шаш үлгілері ---
@@ -161,4 +162,5 @@ class StatusLog(models.Model):
         return cls.objects.create(booking=booking, who=who, action=action, old=str(old), new=str(new))
 
     def __str__(self):
-        return f'{self.at:%d.%m %H:%M} {self.who}: {self.action}'
+        from django.utils.timezone import localtime
+        return f'{localtime(self.at):%d.%m %H:%M} {self.who}: {self.action}'
