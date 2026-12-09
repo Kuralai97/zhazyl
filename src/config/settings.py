@@ -29,6 +29,9 @@ DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o]
 
+# Клиентке жіберілетін сілтемелердің мекенжайы, мысалы https://zhazyl.kz. Бос болса — сұраныстың мекенжайы.
+SITE_URL = os.environ.get('DJANGO_SITE_URL', '')
+
 # Стенд прокси артында (Codespaces): клиентке берілетін сілтемелер прокси мекенжайымен жасалады.
 if os.environ.get('DJANGO_BEHIND_PROXY') == '1':
     USE_X_FORWARDED_HOST = True

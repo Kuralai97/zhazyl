@@ -15,6 +15,10 @@ export DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1,.app.github.dev"
 # Codespaces форманың Origin-ін https://localhost:8000 деп жібереді, сондықтан ол да сенімді тізімде
 export DJANGO_CSRF_TRUSTED_ORIGINS="https://*.app.github.dev,https://localhost:8000"
 export DJANGO_BEHIND_PROXY=1  # жеке сілтеме localhost емес, codespace мекенжайымен жасалады
+if [ -n "${CODESPACE_NAME:-}" ]; then
+  # Клиентке (WhatsApp, «Сіз жазылдыңыз») берілетін сілтемелер codespace-тің сыртқы мекенжайымен
+  export DJANGO_SITE_URL="https://${CODESPACE_NAME}-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+fi
 case "$1" in
   setup)
     pip install -q -r requirements.txt -r requirements-dev.txt pytest playwright
