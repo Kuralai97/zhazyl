@@ -79,7 +79,7 @@ class StyleAdmin(admin.ModelAdmin):
     list_display = ('name', 'service_name', 'top', 'sides', 'order', 'is_active')
     list_editable = ('order', 'is_active')
     fieldsets = (
-        (None, {'fields': ('name', 'description', 'service_name', 'photo', 'order', 'is_active')}),
+        (None, {'fields': ('name', 'description', 'service_name', 'photo', 'illustration', 'order', 'is_active')}),
         ('Орысша', {'fields': ('name_ru', 'description_ru')}),
         ('Ұзындық', {'fields': ('top', 'sides', 'top_level', 'side_level', 'beard_level'),
                      'description': 'Сурет жоқ болса, сайт осы сандардан сызба салады.'}),

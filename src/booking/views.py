@@ -16,7 +16,7 @@ from . import notify
 from .backup import make_backup
 from .forms import BookingForm, MoveForm
 from .i18n import LANGS, WEEKDAYS, get_lang, tr
-from .models import PHOTO_STORAGE, Booking, Service, StatusLog, Style
+from .models import ILLUSTRATION_DIR, PHOTO_STORAGE, Booking, Service, StatusLog, Style
 from .rules import limit_error
 from .slots import free_slots
 
@@ -89,6 +89,14 @@ def media(request, path):
     if not path.startswith('ulgi/') or '..' in path or not PHOTO_STORAGE.exists(path):
         raise Http404
     return FileResponse(PHOTO_STORAGE.open(path, 'rb'))
+
+
+def illustration(request, name):
+    """Шаш үлгілерінің ЖИ суреттемелері (репозиторийде сақталады)."""
+    path = ILLUSTRATION_DIR / name
+    if '/' in name or '..' in name or not path.is_file():
+        raise Http404
+    return FileResponse(open(path, 'rb'), content_type='image/webp')
 
 
 def book(request, service_id):
