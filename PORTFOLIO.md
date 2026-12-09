@@ -23,7 +23,7 @@
 | 7 | RAID, қауіп моделі, сәйкестік | [docs/security/](docs/security/) | 20 тәуекел, EMV 32,9 сағ; STRIDE; R1 іске асты |
 | 8 | SoW, SLO, бюджет, юнит-экономика | [sow.md](docs/contract/sow.md), [slo.md](docs/ops/slo.md), [budget.ods](docs/plan/budget.ods) | Жылына 141 580 ₸; бір жазылу 72 ₸ (қолмен 125 ₸) |
 | 9 | 2 спринттің ағын метрикалары, ретро | [docs/sprints/](docs/sprints/), [metrikalar/](metrikalar/) | Cycle time 5,2 → 3,0 мин, p85 7,6 → 3,7 |
-| 10 | CI/CD және DORA | [.github/workflows/](.github/workflows/), [dora-anyqtamalar.md](docs/ops/dora-anyqtamalar.md) | 52 тест әр PR-да, main қорғалған, сәтсіз өзгерістер 0 % |
+| 10 | CI/CD және DORA | [.github/workflows/](.github/workflows/), [dora-anyqtamalar.md](docs/ops/dora-anyqtamalar.md) | 60 тест әр PR-да (қамту 97 %), main қорғалған, сәтсіз өзгерістер 0 % |
 | 11 | Тест жоспары, UAT, postmortem, runbook | [docs/qa/](docs/qa/), [runbook-stand.md](docs/ops/runbook-stand.md), [backup.md](docs/ops/backup.md) | Postmortem шын оқиға бойынша; UAT мен runbook-ты бөгде адам әлі тексермеді |
 | 12 | ЖИ карточкасы, eval, инференс құны | [evals/](evals/), [docs/ai/](docs/ai/) | 36 мысал, екі адам белгіледі (каппа 0,93); ереже 0,811 > модель 0,267 |
 | 13 | PM-процесті автоматтандыру, тексеру журналы | [scripts/weekly_status.py](scripts/weekly_status.py), [reports/](reports/) | 21 тұжырымның 17 қатесі журналда ашық жазылған |
