@@ -13,5 +13,6 @@ urlpatterns = [
     path('til/<str:code>/', views.til, name='til'),
     path('ulgiler/', views.styles, name='styles'),
     path('media/<path:path>', views.media, name='media'),
+    path('ulgi-suret/<str:name>', views.illustration, name='illustration'),
     path('iesi/backup/', views.backup_download, name='backup'),
 ]

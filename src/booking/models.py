@@ -105,6 +105,9 @@ def photo_storage():
     return PHOTO_STORAGE
 
 
+ILLUSTRATION_DIR = Path(__file__).resolve().parent / 'ulgi_suret'
+
+
 class Style(models.Model):
     """Шаш және сақал үлгілері: клиент таңдап, керек қызметке бірден жазылады.
 
@@ -125,6 +128,8 @@ class Style(models.Model):
                                     help_text='Қызмет атауының басы, мысалы: Шаш алу')
     photo = models.FileField('Сурет (өз жұмысыңыз)', upload_to='ulgi/', storage=photo_storage, blank=True,
                              validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])])
+    illustration = models.CharField('Суреттеме файлы', max_length=40, blank=True,
+                                    help_text='booking/ulgi_suret/ ішіндегі ЖИ суреттемесі; өз суретіңіз басым')
     order = models.PositiveSmallIntegerField('Реті', default=0)
     is_active = models.BooleanField('Көрсету', default=True)
 
@@ -132,6 +137,9 @@ class Style(models.Model):
         verbose_name = 'Шаш үлгісі'
         verbose_name_plural = 'Шаш үлгілері'
         ordering = ['order', 'name']
+
+    def has_illustration(self):
+        return bool(self.illustration) and (ILLUSTRATION_DIR / self.illustration).is_file()
 
     def service(self):
         return Service.objects.filter(is_active=True, name__startswith=self.service_name).order_by('pk').first()

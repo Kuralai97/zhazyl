@@ -1,5 +1,5 @@
 {% load til ulgi %}<article class="style">
-  <div class="pic">{% if x.photo %}<img src="{{ x.photo.url }}" alt="{% style_text x 'name' %}" loading="lazy">{% else %}{% sketch x %}{% endif %}</div>
+  <div class="pic">{% if x.photo %}<img src="{{ x.photo.url }}" alt="{% style_text x 'name' %}" loading="lazy">{% elif x.has_illustration %}<img src="{% url 'booking:illustration' x.illustration %}" alt="{% style_text x 'name' %}" loading="lazy"><small class="ai">{% t 'Суреттеме, ЖИ жасаған' %}</small>{% else %}{% sketch x %}{% endif %}</div>
   <div class="txt">
     <h3>{% style_text x 'name' %}</h3>
     {% if not short %}<p>{% style_text x 'description' %}</p>{% endif %}

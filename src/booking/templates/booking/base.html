@@ -162,8 +162,9 @@ footer{max-width:960px;margin:0 auto;padding:16px 20px 32px;color:var(--muted);f
 /* шаш үлгілері */
 .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .style{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.style .pic{aspect-ratio:4/3;background:var(--paper);display:grid;place-items:center}
-.style .pic img{width:100%;height:100%;object-fit:cover}
+.style .pic{aspect-ratio:4/3;background:var(--paper);display:grid;place-items:center;position:relative;overflow:hidden}
+.style .pic .ai{position:absolute;left:8px;bottom:8px;font-size:.7rem;background:rgba(27,23,19,.72);color:#fff;padding:2px 8px;border-radius:999px}
+.style .pic img{width:100%;height:100%;object-fit:cover;grid-area:1/1}
 .style .pic .sketch{width:58%;height:auto}
 .style .txt{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .style h3{font-family:var(--display);font-size:1rem;font-weight:700;margin:0}

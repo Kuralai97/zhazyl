@@ -461,6 +461,25 @@ class Version6Tests(TestCase):
                                    start=self.at(2, 12), consent=True)
         self.assertTrue(str(b).split(' — ')[0].endswith('12:00'))
 
+    def test_ai_illustration_shown_with_label(self):
+        from .models import ILLUSTRATION_DIR, Style
+        f = ILLUSTRATION_DIR / 'test-only.webp'
+        f.write_bytes(b'RIFF0000WEBP')
+        try:
+            Style.objects.filter(name='Фейд').update(illustration='test-only.webp')
+            r = self.client.get('/ulgiler/')
+            self.assertContains(r, '/ulgi-suret/test-only.webp')
+            self.assertContains(r, 'Суреттеме, ЖИ жасаған')
+            self.assertEqual(self.client.get('/ulgi-suret/test-only.webp').status_code, 200)
+        finally:
+            f.unlink()
+        self.assertEqual(self.client.get('/ulgi-suret/..%2Fmodels.py').status_code, 404)
+
+    def test_missing_illustration_falls_back_to_sketch(self):
+        from .models import Style
+        Style.objects.update(illustration='zhoq.webp')
+        self.assertContains(self.client.get('/ulgiler/'), 'class="sketch"')
+
     def test_payment_at_place_shown(self):
         self.assertContains(self.client.get('/'), 'қызметтен кейін, шаштаразда')
         self.book(2, 12)
