@@ -58,6 +58,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "booking.kiru.LoginLockMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -87,6 +88,9 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+        # Жүктемелік сынақта (13.12.2026) бір мезгілде жазғанда «database is locked» (500) шықты.
+        # IMMEDIATE — жазатын транзакция құлыпты басында алады, timeout — кезекте 20 с күтеді.
+        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
     }
 }
 

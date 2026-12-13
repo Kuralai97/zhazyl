@@ -10,7 +10,7 @@ from datetime import datetime, time, timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from booking.models import Booking, Service, WorkingHours
+from booking.models import Booking, Master, Service, WorkingHours
 
 NAMES = ['Тест Клиент', 'Сынақ Пайдаланушы', 'Демо Адам', 'Үлгі Клиент']
 SERVICES = ['Шаш алу', 'Сақал түзету', 'Шаш + сақал', 'Балалар шашы', 'Машинамен алу']
@@ -35,6 +35,8 @@ class Command(BaseCommand):
         Booking.objects.all().delete()
         Service.objects.all().delete()
         WorkingHours.objects.all().delete()
+        Master.objects.all().delete()
+        Master.objects.create(name='Әлібек', order=1)  # бір шебер: клиентке таңдау көрсетілмейді
         for wd in range(6):
             WorkingHours.objects.create(weekday=wd, start=time(10), end=time(20),
                                         break_start=time(14), break_end=time(15))

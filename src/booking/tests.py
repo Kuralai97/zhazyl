@@ -549,3 +549,117 @@ class MigrationsTests(TestCase):
 
         from django.core.management import call_command
         call_command('makemigrations', 'booking', '--check', '--dry-run', stdout=StringIO())
+
+
+class FreeRemainderTests(TestCase):
+    """Тегін қалған тапсырмалар: шеберлер (ZHL-19, 22), клиент тарихы (ZHL-30), келмегендерді белгілеу (ZHL-31),
+    күнтізбе файлы (ZHL-24, ZHL-11), кіруді бұғаттау (ZHL-32)."""
+
+    def setUp(self):
+        from datetime import datetime, timedelta
+
+        from django.contrib.auth.models import User
+        from django.core.cache import cache
+        from django.utils import timezone
+        cache.clear()
+        for wd in range(7):
+            WorkingHours.objects.create(weekday=wd, start=time(10), end=time(20))
+        self.svc = Service.objects.create(name='Шаш алу', duration_min=30, price=5000)
+        tz = timezone.get_current_timezone()
+        self.at = lambda d, h: timezone.make_aware(
+            datetime.combine(timezone.localdate() + timedelta(days=d), time(h)), tz)
+        self.owner = User.objects.create_superuser('iesi', 'i@example.com', 'test-pass-123')
+
+    def masters(self, n):
+        from .models import Master
+        return [Master.objects.create(name=f'Шебер {i}', order=i) for i in range(n)]
+
+    def book(self, d, h, phone='+77011234567', **extra):
+        return self.client.post(f'/zhazylu/{self.svc.pk}/', {
+            'start': self.at(d, h).isoformat(), 'client_name': 'Тест', 'client_phone': phone,
+            'consent': 'on', **extra})
+
+    def test_same_time_free_for_other_master(self):
+        from .slots import free_slots
+        a, b = self.masters(2)
+        Booking.objects.create(client_name='Ә', client_phone='+77010000001', service=self.svc,
+                               start=self.at(2, 12), consent=True, master=a)
+        day = self.at(2, 12).date()
+        self.assertNotIn(self.at(2, 12), free_slots(self.svc, day, master=a))
+        self.assertIn(self.at(2, 12), free_slots(self.svc, day, master=b))
+        Booking(client_name='Б', client_phone='+77010000002', service=self.svc,
+                start=self.at(2, 12), consent=True, master=b).full_clean()  # қате жоқ
+
+    def test_one_master_assigned_without_choice(self):
+        (m,) = self.masters(1)
+        r = self.client.get(f'/zhazylu/{self.svc.pk}/')
+        self.assertNotContains(r, 'Шеберді таңдаңыз')
+        self.assertEqual(self.book(2, 12).status_code, 302)
+        self.assertEqual(Booking.objects.get().master, m)
+
+    def test_client_chooses_master(self):
+        a, b = self.masters(2)
+        self.assertContains(self.client.get(f'/zhazylu/{self.svc.pk}/'), 'Шеберді таңдаңыз')
+        self.assertEqual(self.book(2, 12, sheber=b.pk).status_code, 302)
+        self.assertEqual(self.book(2, 12, phone='+77010000003', sheber=a.pk).status_code, 302)
+        self.assertEqual(sorted(Booking.objects.values_list('master__name', flat=True)), ['Шебер 0', 'Шебер 1'])
+
+    def test_client_history_for_owner_only(self):
+        for i, st in enumerate(['done', 'no_show', 'no_show']):
+            Booking.objects.create(client_name='Нұрлан', client_phone='+77015550000', service=self.svc,
+                                   start=self.at(-i - 1, 12), consent=True, status=st)
+        url = '/iesi/klient/?tel=%2B77015550000'
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(self.owner)
+        r = self.client.get(url)
+        self.assertContains(r, 'Нұрлан')
+        self.assertEqual((r.context['total'], r.context['no_show']), (3, 2))
+        self.assertTrue(r.context['flag'])
+
+    def test_schedule_flags_frequent_no_show(self):
+        for i in range(2):
+            Booking.objects.create(client_name='Нұрлан', client_phone='+77015550000', service=self.svc,
+                                   start=self.at(-i - 1, 12), consent=True, status='no_show')
+        Booking.objects.create(client_name='Нұрлан', client_phone='+77015550000', service=self.svc,
+                               start=self.at(1, 12), consent=True)
+        self.client.force_login(self.owner)
+        r = self.client.get(f'/iesi/keste/?kun={self.at(1, 12).date().isoformat()}')
+        self.assertContains(r, 'Бұрын келмеген: 2')
+
+    def test_calendar_file_has_two_reminders(self):
+        self.book(2, 12)
+        r = self.client.get('/dayin/')
+        ics = r.context['ics']
+        self.assertContains(r, 'Телефон күнтізбесіне қосу')
+        f = self.client.get(ics)
+        self.assertEqual(f['Content-Type'], 'text/calendar; charset=utf-8')
+        body = f.content.decode()
+        self.assertIn('BEGIN:VEVENT', body)
+        self.assertIn('TRIGGER:-P1D', body)
+        self.assertIn('TRIGGER:-PT2H', body)
+        self.assertEqual(self.client.get('/zhazylu/kuntizbe/joq.ics').status_code, 404)
+
+    def test_login_locked_after_five_failures(self):
+        for _ in range(5):
+            self.client.post('/admin/login/', {'username': 'iesi', 'password': 'qate'})
+        r = self.client.post('/admin/login/', {'username': 'iesi', 'password': 'test-pass-123'})
+        self.assertEqual(r.status_code, 429)
+        self.assertContains(r, 'Кіру 15 минутқа жабылды', status_code=429)
+        from django.core.cache import cache
+        cache.clear()  # 15 минут өтті
+        r = self.client.post('/admin/login/', {'username': 'iesi', 'password': 'test-pass-123'})
+        self.assertEqual(r.status_code, 302)
+
+    def test_success_resets_counter(self):
+        for _ in range(4):
+            self.client.post('/admin/login/', {'username': 'iesi', 'password': 'qate'})
+        ok = self.client.post('/admin/login/', {'username': 'iesi', 'password': 'test-pass-123'})
+        self.assertEqual(ok.status_code, 302)
+        self.client.logout()
+        self.client.post('/admin/login/', {'username': 'iesi', 'password': 'qate'})
+        r = self.client.post('/admin/login/', {'username': 'iesi', 'password': 'test-pass-123'})
+        self.assertEqual(r.status_code, 302)
+
+    def test_new_texts_translated(self):
+        from .i18n import tr
+        self.assertEqual(tr('Шеберді таңдаңыз', 'ru'), 'Выберите мастера')

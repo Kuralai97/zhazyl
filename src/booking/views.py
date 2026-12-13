@@ -1,5 +1,6 @@
 from collections import Counter
 from datetime import date, timedelta
+from datetime import timezone as dt_timezone
 from urllib.parse import quote
 
 from django.conf import settings
@@ -7,7 +8,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -17,12 +18,13 @@ from . import notify
 from .backup import make_backup
 from .forms import BookingForm, MoveForm
 from .i18n import LANGS, WEEKDAYS, get_lang, tr
-from .models import ILLUSTRATION_DIR, SITE_PHOTO_DIR, PHOTO_STORAGE, Booking, Service, StatusLog, Style
+from .models import ILLUSTRATION_DIR, SITE_PHOTO_DIR, PHOTO_STORAGE, Booking, Master, Service, StatusLog, Style
 from .rules import limit_error
 from .slots import free_slots
 
 SALT = 'zhazylu-basqaru'
 NO_SHOW_TARGET = 6  # %, 3-ЗЖ мақсаты: келмей қалу 10 % → 6 %
+NO_SHOW_FLAG = 2  # ZHL-31: осынша рет келмеген клиент кестеде белгіленеді
 
 
 def manage_link(request, booking):
@@ -32,6 +34,21 @@ def manage_link(request, booking):
     if settings.SITE_URL:  # сайттың сырттан ашылатын мекенжайы (Codespaces, сервер)
         return settings.SITE_URL.rstrip('/') + path
     return request.build_absolute_uri(path)
+
+
+def active_masters():
+    """ZHL-19: жұмыс істейтін шеберлер."""
+    return list(Master.objects.filter(is_active=True))
+
+
+def pick_master(masters, value):
+    """Сұраныстағы шеберді табу. Біреу болса — сол; бірнеше болса — таңдалғаны, әйтпесе біріншісі."""
+    if not masters:
+        return None
+    for m in masters:
+        if str(m.pk) == str(value):
+            return m
+    return masters[0]
 
 
 def pick_day(request, today, limit=30):
@@ -64,10 +81,11 @@ def next_free(services, days=7):
     if not svc:
         return None
     today = timezone.localdate()
+    masters = active_masters() or [None]
     for i in range(days):
-        slots = free_slots(svc, today + timedelta(days=i))
-        if slots:
-            return timezone.localtime(slots[0])
+        found = [s[0] for m in masters if (s := free_slots(svc, today + timedelta(days=i), master=m))]
+        if found:
+            return timezone.localtime(min(found))
     return None
 
 
@@ -126,14 +144,16 @@ def book(request, service_id):
     service = get_object_or_404(Service, pk=service_id, is_active=True)
     today = timezone.localdate()
     day = pick_day(request, today)
+    masters = active_masters()
+    master = pick_master(masters, request.POST.get('sheber') or request.GET.get('sheber'))
     form = BookingForm(request.POST or None, lang=lang)
     if request.method == 'POST' and form.is_valid():
-        b = Booking(service=service, source='online', **form.cleaned_data)
+        b = Booking(service=service, source='online', master=master, **form.cleaned_data)
         limit = None
         try:
             with transaction.atomic():
                 b.full_clean()
-                if b.start not in free_slots(service, timezone.localtime(b.start).date()):
+                if b.start not in free_slots(service, timezone.localtime(b.start).date(), master=master):
                     raise ValidationError('busy')
                 limit = limit_error(b.client_phone, b.start, lang)
                 if limit:
@@ -148,7 +168,9 @@ def book(request, service_id):
             return redirect('booking:done')
         day = timezone.localtime(form.cleaned_data['start']).date()
     return render(request, 'booking/book.html', {
-        'service': service, 'day': day, 'days': day_list(today, lang), 'slots': free_slots(service, day), 'form': form,
+        'service': service, 'day': day, 'days': day_list(today, lang), 'form': form,
+        'slots': free_slots(service, day, master=master),
+        'masters': masters if len(masters) > 1 else [], 'master': master,
     })
 
 
@@ -158,8 +180,10 @@ def done(request):
     if not pk:
         raise Http404('Жазылу табылмады')
     b = get_object_or_404(Booking, pk=pk)
-    path = reverse('booking:manage', args=[signing.dumps(b.pk, salt=SALT)])
-    return render(request, 'booking/done.html', {'b': b, 'link': manage_link(request, b), 'path': path})
+    token = signing.dumps(b.pk, salt=SALT)
+    path = reverse('booking:manage', args=[token])
+    return render(request, 'booking/done.html', {'b': b, 'link': manage_link(request, b), 'path': path,
+                                                 'ics': reverse('booking:ics', args=[token])})
 
 
 def manage(request, token):
@@ -180,7 +204,7 @@ def manage(request, token):
                 new = move_form.cleaned_data['start']
                 limit = None
                 with transaction.atomic():
-                    ok = new in free_slots(b.service, timezone.localtime(new).date(), exclude=b.pk)
+                    ok = new in free_slots(b.service, timezone.localtime(new).date(), exclude=b.pk, master=b.master)
                     if ok:
                         limit = limit_error(b.client_phone, new, lang, exclude=b.pk)
                         ok = not limit
@@ -205,7 +229,8 @@ def manage(request, token):
     return render(request, 'booking/manage.html', {
         'b': b, 'can_change': can_change, 'moved': request.GET.get('auystyryldy') == '1',
         'form': move_form, 'day': day, 'days': day_list(today, lang),
-        'slots': free_slots(b.service, day, exclude=b.pk) if can_change else [],
+        'slots': free_slots(b.service, day, exclude=b.pk, master=b.master) if can_change else [],
+        'token': token,
     })
 
 
@@ -234,10 +259,13 @@ def schedule(request):
             b.status = request.POST['status']
             b.save(update_fields=['status'])
         return redirect(f"{reverse('booking:schedule')}?kun={day.isoformat()}")
-    items = list(Booking.objects.filter(start__date=day).select_related('service').order_by('start'))
+    items = list(Booking.objects.filter(start__date=day).select_related('service', 'master').order_by('start'))
     now = timezone.now()
+    missed = Counter(Booking.objects.filter(status='no_show', client_phone__in={b.client_phone for b in items})
+                     .values_list('client_phone', flat=True))
     for b in items:
         b.wa = whatsapp_link(request, b) if b.status == 'new' and b.start > now else ''
+        b.missed = missed[b.client_phone] if missed[b.client_phone] >= NO_SHOW_FLAG else 0
     active = [b for b in items if b.status != 'cancelled']
     return render(request, 'booking/schedule.html', {
         'day': day, 'wd': WEEKDAYS[lang][day.weekday()], 'items': items,
@@ -245,6 +273,7 @@ def schedule(request):
         'count': len(active), 'revenue': sum(b.service.price for b in active),
         'done': sum(b.status == 'done' for b in items), 'no_show': sum(b.status == 'no_show' for b in items),
         'cancelled': sum(b.status == 'cancelled' for b in items),
+        'many_masters': Master.objects.filter(is_active=True).count() > 1,
     })
 
 
@@ -288,3 +317,52 @@ def backup_download(request):
 def site_photo(request, name):
     """Сайттың безендіру суреттері (ЖИ суреттемелері, booking/suret/)."""
     return illustration(request, name, folder=SITE_PHOTO_DIR)
+
+
+@staff_member_required
+def client_history(request):
+    """ZHL-30: бір клиенттің (телефон нөмірі бойынша) барлық жазылуы және келмей қалған саны."""
+    phone = request.GET.get('tel', '').replace(' ', '')
+    items = list(Booking.objects.filter(client_phone=phone).select_related('service', 'master').order_by('-start'))
+    if not items:
+        raise Http404('Мұндай клиент жоқ')
+    count = Counter(b.status for b in items)
+    return render(request, 'booking/klient.html', {
+        'phone': phone, 'name': items[0].client_name, 'items': items, 'total': len(items),
+        'done': count['done'], 'no_show': count['no_show'], 'cancelled': count['cancelled'],
+        'flag': count['no_show'] >= NO_SHOW_FLAG,
+    })
+
+
+def ics_text(text):
+    """iCalendar мәтініндегі арнайы таңбаларды экрандау."""
+    return text.replace('\\', '\\\\').replace(',', '\\,').replace(';', '\\;')
+
+
+def calendar_file(request, token):
+    """ZHL-24, ZHL-11 (тегін нұсқа): жазылуды клиенттің телефон күнтізбесіне қосу.
+
+    Файлда екі еске салу бар: бір күн және екі сағат бұрын. Оны телефонның өз күнтізбесі
+    жібереді, сондықтан сервер де, ақылы хабарлама сервисі де керек емес.
+    """
+    try:
+        pk = signing.loads(token, salt=SALT)
+    except signing.BadSignature:
+        raise Http404('Сілтеме жарамсыз')
+    b = get_object_or_404(Booking.objects.select_related('service'), pk=pk)
+    fmt = '%Y%m%dT%H%M%SZ'
+    start, end, now = (x.astimezone(dt_timezone.utc).strftime(fmt) for x in (b.start, b.end, timezone.now()))
+    lines = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Usta barbershop//Zhazyl//KK', 'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT', f'UID:zhazyl-{b.pk}@usta', f'DTSTAMP:{now}', f'DTSTART:{start}', f'DTEND:{end}',
+        'SUMMARY:' + ics_text(f'«Ұста» барбершопы: {b.service.name}'),
+        'DESCRIPTION:' + ics_text(f'Ауыстыру не бас тарту: {manage_link(request, b)}'),
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', 'DESCRIPTION:' + ics_text('Ертең «Ұста» барбершопы'),
+        'END:VALARM',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT2H', 'DESCRIPTION:' + ics_text('2 сағаттан кейін «Ұста»'),
+        'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR',
+    ]
+    r = HttpResponse('\r\n'.join(lines) + '\r\n', content_type='text/calendar; charset=utf-8')
+    r['Content-Disposition'] = f'attachment; filename="usta-{timezone.localtime(b.start):%Y%m%d-%H%M}.ics"'
+    return r

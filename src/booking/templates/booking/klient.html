@@ -1,0 +1,21 @@
+{% extends 'booking/base.html' %}{% load til %}
+{% block title %}{% t 'Клиенттің тарихы — «Ұста»' %}{% endblock %}
+{% block body %}
+<a class="back" href="{% url 'booking:schedule' %}">{% t '← Кестеге' %}</a>
+<div class="schedhead">
+  <div><p class="eyebrow">{% t 'Клиенттің жазылулар тарихы' %}</p><h1>{{ name }}</h1><p class="small">{{ phone }}</p></div>
+</div>
+{% if flag %}<p class="alert">{% t 'Бұл клиент бірнеше рет келмей қалған. Жазылудың алдында еске салыңыз.' %}</p>{% endif %}
+<div class="stats">
+  <div class="stat"><b>{{ total }}</b><span>{% t 'жазылу' %}</span></div>
+  <div class="stat"><b>{{ done }}</b><span>{% t 'өтті' %}</span></div>
+  <div class="stat"><b>{{ no_show }}</b><span>{% t 'келмеді' %}</span></div>
+  <div class="stat"><b>{{ cancelled }}</b><span>{% t 'бас тартты' %}</span></div>
+</div>
+<div class="panel">
+  <table class="tbl">
+    <thead><tr><th>{% t 'Күні' %}</th><th>{% t 'Қызмет' %}</th><th>{% t 'Статус' %}</th></tr></thead>
+    <tbody>{% for b in items %}<tr><td>{{ b.start|date:"d.m.Y H:i" }}</td><td>{% t b.service.name %}{% if b.master %} · {{ b.master.name }}{% endif %}</td><td>{% t b.get_status_display %}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

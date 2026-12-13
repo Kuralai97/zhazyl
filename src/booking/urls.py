@@ -16,4 +16,6 @@ urlpatterns = [
     path('ulgi-suret/<str:name>', views.illustration, name='illustration'),
     path('suret/<str:name>', views.site_photo, name='photo'),
     path('iesi/backup/', views.backup_download, name='backup'),
+    path('iesi/klient/', views.client_history, name='klient'),
+    path('zhazylu/kuntizbe/<str:token>.ics', views.calendar_file, name='ics'),
 ]

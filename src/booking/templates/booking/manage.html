@@ -13,8 +13,10 @@
     <dt>{% t 'Қызмет' %}</dt><dd>{% t b.service.name %}</dd>
     <dt>{% t 'Күні' %}</dt><dd>{{ b.start|date:"d.m.Y" }}</dd>
     <dt>{% t 'Уақыты' %}</dt><dd>{{ b.start|time:"H:i" }}</dd>
+    {% if b.master %}<dt>{% t 'Шебер' %}</dt><dd>{{ b.master.name }}</dd>{% endif %}
     <dt>{% t 'Күйі' %}</dt><dd>{% t b.get_status_display %}</dd>
   </dl>
+  {% if can_change %}<p><a class="chip" href="{% url 'booking:ics' token %}" download>{% t 'Телефон күнтізбесіне қосу' %}</a></p>{% endif %}
   {% if can_change %}
   <form method="post">{% csrf_token %}
     <p class="lead">{% t 'Келе алмасаңыз, жазылудан бас тартыңыз — уақытыңыз басқа клиентке берілсін.' %}</p>

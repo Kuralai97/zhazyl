@@ -23,7 +23,7 @@
   {% for b in items %}
   <div class="row st-{{ b.status }}">
     <div class="time"><b>{{ b.start|time:"H:i" }}</b><span>{{ b.end|time:"H:i" }}</span></div>
-    <div class="who"><strong>{{ b.client_name }}</strong><span>{% t b.service.name %} · {{ b.client_phone }}{% if b.source == 'online' %} · {% t 'онлайн' %}{% endif %}</span></div>
+    <div class="who"><strong><a href="{% url 'booking:klient' %}?tel={{ b.client_phone|urlencode }}" title="{% t 'Клиенттің жазылулар тарихы' %}">{{ b.client_name }}</a></strong><span>{% t b.service.name %} · {{ b.client_phone }}{% if b.source == 'online' %} · {% t 'онлайн' %}{% endif %}{% if many_masters and b.master %} · {{ b.master.name }}{% endif %}</span>{% if b.missed %}<span class="target bad">{% t 'Бұрын келмеген' %}: {{ b.missed }}</span>{% endif %}</div>
     <div class="act">
       <span class="badge">{% t b.get_status_display %}</span>
       {% if b.wa %}<a class="wa" href="{{ b.wa }}" target="_blank" rel="noopener" title="{% t 'Клиентке WhatsApp арқылы еске салу' %}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/></svg>{% t 'Еске салу' %}</a>{% endif %}
