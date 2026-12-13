@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.timezone import localtime
 
-from .models import Booking, Service, StatusLog, Style, WorkingHours
+from .models import Booking, Master, Service, StatusLog, Style, WorkingHours
 
 admin.site.site_header = '«Ұста» — әкімші панелі'
 admin.site.site_title = '«Ұста»'
@@ -21,10 +21,17 @@ class WorkingHoursAdmin(admin.ModelAdmin):
     list_display = ('weekday', 'is_day_off', 'start', 'end', 'break_start', 'break_end')
 
 
+@admin.register(Master)
+class MasterAdmin(admin.ModelAdmin):
+    """ZHL-19: шеберлер. Белсенді шебер біреу болса, клиентке таңдау көрсетілмейді."""
+    list_display = ('name', 'is_active', 'order')
+    list_editable = ('is_active', 'order')
+
+
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ('start', 'client_name', 'client_phone', 'service', 'status', 'source')
-    list_filter = ('status', 'source', 'start')
+    list_display = ('start', 'client_name', 'client_phone', 'service', 'master', 'status', 'source')
+    list_filter = ('status', 'source', 'master', 'start')
     date_hierarchy = 'start'
     search_fields = ('client_name', 'client_phone')
     actions = ['mark_done', 'mark_no_show']

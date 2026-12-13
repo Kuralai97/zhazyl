@@ -54,6 +54,31 @@ class WorkingHours(models.Model):
         return f'{self.get_weekday_display()}: {self.start:%H:%M}–{self.end:%H:%M}'
 
 
+class Master(models.Model):
+    """ZHL-19: шебер. Белсенді шебер біреу ғана болса, клиентке таңдау көрсетілмейді."""
+    name = models.CharField('Аты', max_length=60)
+    is_active = models.BooleanField('Жұмыс істейді', default=True)
+    order = models.PositiveSmallIntegerField('Реті', default=0)
+
+    class Meta:
+        verbose_name = 'Шебер'
+        verbose_name_plural = 'Шеберлер'
+        ordering = ['order', 'name']
+
+    def __str__(self):
+        return self.name
+
+
+def same_chair(qs, master_id):
+    """Бір креслоға түсетін жазылулар: сол шебердікі және шебері көрсетілмегендері.
+
+    Шебер берілмесе (шеберлер енгізілмеген), бұрынғыдай барлық жазылу есептеледі.
+    """
+    if master_id:
+        return qs.filter(models.Q(master_id=master_id) | models.Q(master__isnull=True))
+    return qs
+
+
 class Booking(models.Model):
     """ZHL-28, ZHL-27: жазылу (онлайн немесе иесі қолмен қосқан)."""
     STATUS = [('new', 'Жаңа'), ('done', 'Өтті'), ('no_show', 'Келмей қалды'), ('cancelled', 'Бас тартылды')]
@@ -61,6 +86,7 @@ class Booking(models.Model):
     client_name = models.CharField('Клиенттің аты', max_length=100)
     client_phone = models.CharField('Телефон', max_length=20)
     service = models.ForeignKey(Service, on_delete=models.PROTECT, verbose_name='Қызмет')
+    master = models.ForeignKey(Master, on_delete=models.PROTECT, null=True, blank=True, verbose_name='Шебер')
     start = models.DateTimeField('Басталуы')
     status = models.CharField('Статус', max_length=10, choices=STATUS, default='new')
     source = models.CharField('Қайдан келді', max_length=10, choices=SOURCE, default='phone')
@@ -83,8 +109,8 @@ class Booking(models.Model):
             raise ValidationError('Клиенттің деректерді өңдеуге келісімі қажет.')
         if not self.service_id or not self.start:
             return
-        busy = Booking.objects.exclude(pk=self.pk).exclude(status='cancelled').filter(
-            start__date=self.start.date()).select_related('service')
+        busy = same_chair(Booking.objects.exclude(pk=self.pk).exclude(status='cancelled').filter(
+            start__date=self.start.date()), self.master_id).select_related('service')
         for b in busy:
             if self.start < b.end and b.start < self.end:
                 raise ValidationError(f'Бұл уақыт бос емес: {b.start:%H:%M}–{b.end:%H:%M} жазылумен қабаттасады.')

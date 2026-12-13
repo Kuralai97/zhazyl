@@ -1,0 +1,10 @@
+{% extends 'booking/base.html' %}{% load til %}
+{% block title %}{% t 'Кіру уақытша жабық' %}{% endblock %}
+{% block body %}
+<div class="panel">
+  <h1>{% t 'Кіру уақытша жабық' %}</h1>
+  <p class="alert" role="alert">{% t 'Қате құпиясөз 5 рет терілді. Кіру 15 минутқа жабылды.' %}</p>
+  <p class="lead">{% t '15 минуттан кейін қайта көріңіз. Құпиясөзді ұмытсаңыз, әзірлеушіге хабарласыңыз.' %}</p>
+  <p><a class="back" href="{% url 'booking:index' %}">{% t '← Басты бетке' %}</a></p>
+</div>
+{% endblock %}

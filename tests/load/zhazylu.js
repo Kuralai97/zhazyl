@@ -41,7 +41,9 @@ export default function (data) {
       csrfmiddlewaretoken: csrf[1],
       start,
       client_name: `Жүктеме ${__VU}-${__ITER}`,
-      client_phone: '+77000000000',
+      // Әр сұранысқа бөлек нөмір: әйтпесе «бір нөмірге күніне 2 жазылу» шегі (ZHL-34) бәрін тоқтатады
+      // да, базаға жазу өлшенбей қалады. 1-өлшемде (13.12.2026) осы қате табылды.
+      client_phone: `+77${String(__VU * 1000000 + __ITER).padStart(9, '0')}`,
       consent: 'on',
     }, { tags: { name: 'jiberu' }, redirects: 0, headers: { Referer: `${BASE}/` } });
     // 302 — жазылды; 200 — уақытты басқа виртуалды пайдаланушы алып қойды (бұл да дұрыс жауап)

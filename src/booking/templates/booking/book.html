@@ -9,9 +9,16 @@
 </div>
 <form method="post">{% csrf_token %}
 {% for e in form.non_field_errors %}<p class="alert">{{ e }}</p>{% endfor %}
+{% if masters %}
+<div class="panel">
+  <h2>{% t 'Шеберді таңдаңыз' %}</h2>
+  <div class="daynav">{% for m in masters %}<a class="chip" href="?sheber={{ m.pk }}&amp;kun={{ day.isoformat }}"{% if m == master %} aria-pressed="true" aria-current="true"{% endif %}>{{ m.name }}</a>{% endfor %}</div>
+</div>
+{% endif %}
+{% if master %}<input type="hidden" name="sheber" value="{{ master.pk }}">{% endif %}
 <div class="panel">
   <h2>{% t 'Күнді таңдаңыз' %}</h2>
-  <div class="days">{% for x in days %}<a href="?kun={{ x.d.isoformat }}"{% if x.d == day %} class="on" aria-current="date"{% endif %}><small>{{ x.wd }}</small><b>{{ x.d|date:"d.m" }}</b></a>{% endfor %}</div>
+  <div class="days">{% for x in days %}<a href="?kun={{ x.d.isoformat }}{% if masters %}&amp;sheber={{ master.pk }}{% endif %}"{% if x.d == day %} class="on" aria-current="date"{% endif %}><small>{{ x.wd }}</small><b>{{ x.d|date:"d.m" }}</b></a>{% endfor %}</div>
 </div>
 <div class="panel">
   <h2>{{ day|date:"d.m.Y" }} — {% t 'бос уақыт' %}</h2>

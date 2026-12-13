@@ -8,11 +8,13 @@
     <dt>{% t 'Қызмет' %}</dt><dd>{% t b.service.name %}</dd>
     <dt>{% t 'Күні' %}</dt><dd>{{ b.start|date:"d.m.Y" }}</dd>
     <dt>{% t 'Уақыты' %}</dt><dd>{{ b.start|time:"H:i" }}</dd>
+    {% if b.master %}<dt>{% t 'Шебер' %}</dt><dd>{{ b.master.name }}</dd>{% endif %}
     <dt>{% t 'Бағасы' %}</dt><dd>{{ b.service.price }} ₸ · {% t 'қызметтен кейін, шаштаразда төленеді' %}</dd>
   </dl>
   <div class="linkbox">
     <p><strong>{% t 'Жазылуыңыздың жеке сілтемесі.' %}</strong> {% t 'Оны сақтап қойыңыз: жоспарыңыз өзгерсе, осы сілтеме арқылы жазылуды ауыстыра не одан бас тарта аласыз.' %}</p>
     <p><a class="btn btn-link" href="{{ path }}">{% t 'Жазылуымды ашу' %}</a></p>
+    <p><a class="chip" href="{{ ics }}" download>{% t 'Телефон күнтізбесіне қосу' %}</a> <span class="small">{% t 'Телефон сізге бір күн және екі сағат бұрын өзі еске салады.' %}</span></p>
     <p class="small">{% t 'Не сілтемені көшіріп, өзіңізге сақтап қойыңыз:' %}</p>
     <div class="copyrow"><input id="link" type="text" value="{{ link }}" readonly aria-label="{% t 'Жеке сілтеме' %}"><button class="chip" type="button" id="copy">{% t 'Көшіру' %}</button></div>
     <p class="hint" id="copied" aria-live="polite" data-ok="{% t 'Көшірілді.' %}" data-sel="{% t 'Сілтеме белгіленді — көшіріңіз (Ctrl + C).' %}"></p>
